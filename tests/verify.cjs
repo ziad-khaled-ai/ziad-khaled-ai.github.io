@@ -187,9 +187,9 @@ assert.deepEqual(Array.from(html.matchAll(/data-shape="(\d)"/g), m => m[1]), ['0
   });
   const switches = [0,1,2,3].map(control);
   const rotate = control('motion');
-  let dots = 0, scheduled;
+  let dots = 0, scheduled, lines = 0;
   const ctx = {createRadialGradient:()=>({addColorStop(){}}),clearRect(){},
-    drawImage(){},fillRect(x,y){assert(Number.isFinite(x+y)); dots++}};
+    beginPath(){},moveTo(){},lineTo(x,y){assert(Number.isFinite(x+y));lines++},stroke(){},drawImage(){},fillRect(x,y){assert(Number.isFinite(x+y)); dots++}};
   const stage = {getContext:()=>ctx,addEventListener(){},width:400,height:400};
   const fake = {querySelector:id=>id==='#stage'?stage:rotate,
     querySelectorAll:()=>switches,createElement:()=>stage,addEventListener(){}};
@@ -201,8 +201,8 @@ assert.deepEqual(Array.from(html.matchAll(/data-shape="(\d)"/g), m => m[1]), ['0
   });
   assert.equal(rotate.textContent,'Rotate');
   switches.forEach((button,i)=>{
-    handlers[i+'click'](); dots=0;scheduled(100+i);
-    assert(dots>3000);assert.equal(button['aria-pressed'],'true');
+    handlers[i+'click'](); dots=lines=0;scheduled(100+i);
+    assert(dots>=500 && lines>3200);assert.equal(button['aria-pressed'],'true');
   });
   handlers.motionclick();assert.equal(rotate.textContent,'Pause');
   handlers.motionclick();assert.equal(rotate.textContent,'Rotate');

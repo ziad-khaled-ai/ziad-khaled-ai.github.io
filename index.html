@@ -4,13 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ziad Khaled — AI Researcher &amp; Systems Engineer</title>
-  <meta name="description" content="Ziad Khaled builds verified PySpark compilers, explainable multi-agent RL diagnostics, Arabic legal RAG pipelines, cryptographic experimentation systems, and 3D digital twins.">
+  <meta name="description" content="Ziad Khaled, founder of Veriales Research. Explore Arabic NLP, Spark SQL verification, explainable machine learning and interactive 3D digital twins.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="studio.css">
   <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="chapters.css">
+  <link rel="canonical" href="https://ziad-khaled-ai.github.io/">
+  <meta name="theme-color" content="#050708">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ziad-khaled-ai.github.io/">
+  <meta property="og:title" content="Ziad Khaled — AI Researcher &amp; Systems Engineer">
+  <meta property="og:description" content="Explore the systems I build, from Arabic text compilers to digital twins. Try three interactive experiments.">
+  <meta property="og:image" content="https://ziad-khaled-ai.github.io/assets/synapse.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ziad Khaled, AI researcher and systems engineer, alongside a lime neural sculpture">
+  <meta name="twitter:card" content="summary_large_image">
   <script defer src="library.js"></script>
   <script defer src="main.js"></script>
   <script defer src="sculpture.js"></script>
@@ -31,11 +43,11 @@
       <nav aria-label="Primary">
         <a href="#work">Research</a>
         <a href="#lab">Lab</a>
-        <a href="#projects">Projects</a>
+        <a href="#projects">Work</a>
         <a href="#capabilities">Stack</a>
         <a href="#credentials">Credentials</a>
         <button id="cmd-open" class="cmd-trigger" type="button" aria-haspopup="dialog" aria-controls="palette" hidden>
-          <span>Menu</span>
+          <span>Index</span>
           <kbd>Ctrl K</kbd>
         </button>
         <a class="nav-ext" href="https://github.com/ziad-khaled-ai">GitHub ↗</a>
@@ -44,14 +56,14 @@
   </header>
 
   <main id="top">
-    <section class="hero">
+    <div class="story"><section class="hero" aria-label="Introduction">
       <div class="hero-copy">
-        <p class="hero-meta"><i></i> Founder · Veriales Research</p>
-        <h1>Ziad<br><em>Khaled</em><span class="dot">.</span></h1>
-        <p class="lead">I build data systems and 3D digital twins. My research asks how we can check the code AI writes and explain the decisions it makes.</p>
+        <p class="hero-meta"><i></i> AI Researcher &amp; Systems Engineer</p>
+        <h1>Ziad <br>Khaled<span class="dot">.</span></h1>
+        <p class="lead">I build systems that explain their decisions. At <a href="https://github.com/veriales-research">Veriales Research</a>, I study how to verify the code AI writes.</p>
         <div class="hero-actions">
-          <a class="button" href="#projects">Explore projects <span>↘</span></a>
-          <a class="button-ghost" href="#lab">Try the live lab <span>→</span></a>
+          <a class="button" href="#projects">Explore work <span>↘</span></a>
+          <a class="button-ghost" href="#lab">Try the lab <span>→</span></a>
         </div>
       </div>
       <figure class="hero-visual">
@@ -59,20 +71,21 @@
         <div class="canvas-stage">
           <canvas id="stage" role="img" aria-label="Interactive 3D sculpture. Drag to rotate or select a form below." width="960" height="960"></canvas>
           <span class="stage-hint" id="stage-hint">↔ Drag to orbit</span>
-          <span class="plate" aria-hidden="true">FIG. <span id="plate-no">01</span> / 04</span>
+          <span class="plate" aria-hidden="true">SYNAPSE &nbsp; / &nbsp; <span id="plate-no">01</span> — 04</span>
         </div>
         <figcaption>
           <div class="stage-modes" role="group" aria-label="Choose a sculpture">
-            <button type="button" aria-pressed="true" data-shape="0">Knot</button>
-            <button type="button" aria-pressed="false" data-shape="1">Globe</button>
+            <button type="button" aria-pressed="true" data-shape="0">Fibers</button>
+            <button type="button" aria-pressed="false" data-shape="1">Network</button>
             <button type="button" aria-pressed="false" data-shape="2">City</button>
             <button type="button" aria-pressed="false" data-shape="3">Lattice</button>
           </div>
           <button id="motion" type="button" hidden>Pause</button>
         </figcaption>
-        <a id="related" href="#lab">Explore model explanations ↗</a>
+        <a id="related" href="#lab">TreeSHAP · Explain a prediction ↗</a>
       </figure>
-    </section>
+      <div class="trace"><span>↓ &nbsp; Scroll to explore</span><span class="steps"><i></i><i></i><i></i><i></i></span></div>
+    </section></div>
     <div class="index-strip">
       <a href="#work"><b>58 / 59</b> Spark cases matched</a>
       <a href="#lab"><b>03</b> Live experiments</a>

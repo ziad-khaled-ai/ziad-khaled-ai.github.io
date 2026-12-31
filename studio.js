@@ -2,18 +2,24 @@
   const get = selector => document.querySelector(selector);
   const link = get('#related');
   const connections = [
-    ['Explore model explanations', '#lab', '#tab-shap'],
-    ['Explore Arabic retrieval', '#lab', '#tab-mizan'],
-    ['Explore digital twins', '#projects', '[data-filter="3d"]'],
-    ['Inspect the compiler benchmark', '#work', null]
+    ['TreeSHAP · Explain a prediction', '#lab', '#tab-shap'],
+    ['MIZAN · Trace an answer', '#lab', '#tab-mizan'],
+    ['Digital twin · Enter the classroom', '#projects', '[data-filter="3d"]'],
+    ['SparkWeave · Compare results', '#work', null]
   ];
-  let shape = 0;
+  const forms = [...document.querySelectorAll('[data-shape]')];
+  const story = get('.story'), hero = get('.hero');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const steps = [...document.querySelectorAll('.steps i')];
+  let shape = 0, previous = 0;
+  steps[0].classList.add('current');
   document.querySelectorAll('[data-shape]').forEach(button => {
     button.addEventListener('click', () => {
       shape = Number(button.dataset.shape);
       get('#plate-no').textContent = '0' + (shape + 1);
       link.textContent = connections[shape][0] + ' ↗';
       link.href = connections[shape][1];
+      steps.forEach((step,i)=>step.classList.toggle('current',i===shape));
     });
   });
   link.addEventListener('click', () => {
@@ -25,6 +31,15 @@
   const links = [...document.querySelectorAll('nav a[href^="#"]')];
   const progress = get('.progress');
   function sync() {
+    const range = story.offsetHeight - hero.offsetHeight;
+    if (range > 8 && !reduced.matches) {
+      const progress = (get('.site-header').offsetHeight - story.getBoundingClientRect().top)/range;
+      const next = Math.max(0, Math.min(3, Math.floor(progress * 3.5 + .36)));
+      if (next !== previous && progress < 1.2) {
+        if (next !== shape && get('#motion').textContent !== 'Rotate') forms[next].click();
+        previous = next;
+      }
+    }
     const ratio = scrollY / Math.max(1,document.documentElement.scrollHeight-innerHeight);
     progress.style.transform = 'scaleX(' + Math.min(1,Math.max(0,ratio)) + ')';
     const current = sections.filter(s => s.getBoundingClientRect().top < innerHeight*.36).pop();
