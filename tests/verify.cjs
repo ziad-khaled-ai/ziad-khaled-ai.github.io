@@ -1,33 +1,209 @@
-const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
-const html=fs.readFileSync('index.html','utf8');
-for (const [,id] of html.matchAll(/href="#([^"]+)"/g)) assert(html.includes('id="'+id+'"'));
-const ctx={clearRect(){},beginPath(){},stroke(){},moveTo(){},lineTo(x,y){assert(Number.isFinite(x)&&Number.isFinite(y))}};
-const buttons=['missing','arabic','empty'].map(value=>({dataset:{value},setAttribute(k,v){this.active=v==='true'},active:value==='missing'}));
-let count=0;
-const el={'#motion':{},'#grid':{append(){count++}},canvas:{getContext:()=>ctx},'#py':{},'#sql':{},'#result':{style:{}}};
-const document={querySelector:s=>s==='[aria-pressed=true]'?buttons.find(b=>b.active):el[s],createElement:()=>({}),querySelectorAll:()=>buttons};
-vm.runInNewContext(fs.readFileSync('main.js','utf8'),{document,matchMedia:()=>({matches:true}),cancelAnimationFrame(){},requestAnimationFrame(){return 1}});
-assert.equal(count,59);
-for(const [index,expected] of ['"[None]"','"[مرحبا]"','"[]"'].entries()){
- buttons[index].onclick();
- assert.equal(el['#py'].textContent,expected);
- assert.equal(el['#sql'].textContent,index?expected:'NULL');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const html = fs.readFileSync('index.html', 'utf8');
+
+// 1. Verify all internal anchors & local asset files exist
+for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) {
+  assert(html.includes('id="' + id + '"'), 'Missing anchor target: #' + id);
 }
-assert.equal(buttons.filter(b=>b.active).length,1);
-el['#motion'].onclick();assert.equal(el['#motion'].textContent,'Pause rotation');
-el['#motion'].onclick();assert.equal(el['#motion'].textContent,'Start rotation');
-console.log('Links, plot, geometry, motion controls and all input states passed.');
-const rows = [...html.matchAll(/<li data-kind="(\w+)">(.+?)<\/li>/g)].map(([,kind,textContent])=>({dataset:{kind},textContent}));
-assert.equal(rows.length,40);
-const controls={records:{children:rows},find:{value:''},kind:{value:''},tools:{},total:{},expand:{setAttribute(){}}};
-vm.runInNewContext(fs.readFileSync('library.js','utf8'),{document:{getElementById:id=>controls[id]}});
-const visible=()=>rows.filter(r=>!r.hidden).length;
-assert.equal(visible(),6);
-controls.expand.onclick();assert.equal(visible(),40);
-for (const [kind,n] of [['Course',20],['Project',18],['Track',2]]){
- controls.kind.value=kind;controls.kind.onchange();controls.expand.onclick();assert.equal(visible(),n);
+for (const [, src] of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
+  if (!src.startsWith('https://')) assert(fs.existsSync(src), 'Missing local asset: ' + src);
 }
-controls.find.value='deep learning';controls.find.oninput();assert.equal(visible(),1);
-controls.find.value='no such title';controls.find.oninput();assert.equal(visible(),0);
-for(const [,src] of html.matchAll(/(?:src|href)="([^"#]+)"/g)) if(!src.startsWith('https://')) assert(fs.existsSync(src),src);
+
+// 2. Minimal DOM harness to test ALL main.js interactive features
+const makeEl = (tag = 'div', props = {}) => {
+  const el = {
+    tagName: tag.toUpperCase(),
+    className: '',
+    _tc: '',
+    get textContent() { return this._tc; },
+    set textContent(v) { this._tc = String(v); if (this._tc === '') this.children = []; },
+    value: '',
+    hidden: false,
+    dataset: {},
+    style: {},
+    children: [],
+    attrs: {},
+    parentElement: { hidden: false },
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    getAttribute(k) { return this.attrs[k]; },
+    removeAttribute(k) { delete this.attrs[k]; },
+    append(...nodes) { this.children.push(...nodes); },
+    addEventListener() {},
+    showModal() { this.open = true; },
+    close() { this.open = false; },
+    focus() {}
+  };
+  Object.assign(el, props);
+  return el;
+};
+
+const ctx = {
+  clearRect() {}, beginPath() {}, stroke() {}, fill() {},
+  moveTo(x, y) { assert(Number.isFinite(x) && Number.isFinite(y)); },
+  lineTo(x, y) { assert(Number.isFinite(x) && Number.isFinite(y)); },
+  arc(x, y, r) { assert(Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(r)); }
+};
+
+const grid = makeEl('div');
+const cellDetail = makeEl('div');
+const pyOut = makeEl('output');
+const sqlOut = makeEl('output');
+const resOut = makeEl('p');
+const sparkBadge = makeEl('span');
+const sparkCustom = makeEl('input');
+const maskSlider = makeEl('input', { value: '4' });
+const maskVal = makeEl('strong');
+const shapGlobal = makeEl('div');
+const shapLocal = makeEl('div');
+const shapSummary = makeEl('p');
+const mizanSlider = makeEl('input', { value: '81' });
+const mizanScoreVal = makeEl('strong');
+const mizanChunks = makeEl('span');
+const mizanGateLabel = makeEl('span');
+const mizanOutTitle = makeEl('strong');
+const mizanOutDesc = makeEl('span');
+const mizanVerdict = makeEl('p');
+const mizanBadge = makeEl('span');
+const mizanStages = Array.from({ length: 6 }, () => makeEl('li'));
+const palette = makeEl('dialog');
+const cmdOpen = makeEl('button', { hidden: true });
+const cmdClose = makeEl('button');
+const cmdInput = makeEl('input');
+const motion = makeEl('button', { hidden: true });
+const stageHint = makeEl('span');
+const canvas = makeEl('canvas', { getContext: () => ctx });
+
+const tabBtns = ['spark', 'shap', 'mizan'].map(t => makeEl('button', { dataset: { tab: t } }));
+const tabPanels = ['spark', 'shap', 'mizan'].map(t => makeEl('div', { id: 'panel-' + t, hidden: t !== 'spark' }));
+const sparkBtns = ['missing', 'arabic', 'hamza', 'empty'].map(v => makeEl('button', { dataset: { value: v } }));
+const dsBtns = ['fraud', 'network', 'healthcare'].map(d => makeEl('button', { dataset: { ds: d } }));
+const mizanBtns = [
+  makeEl('button', { dataset: { score: '0.81', complex: '0' } }),
+  makeEl('button', { dataset: { score: '0.62', complex: '1' } }),
+  makeEl('button', { dataset: { score: '0.14', complex: '0' } })
+];
+const filterBtns = ['all', 'ai', 'data', '3d', 'software'].map(f => makeEl('button', { dataset: { filter: f } }));
+const projectCards = [...html.matchAll(/data-cats="([^"]+)"/g)].map(([, cats]) => makeEl('article', { dataset: { cats } }));
+const modeBtns = ['lattice', 'knot'].map(m => makeEl('button', { dataset: { mode: m } }));
+const cmdLinks = [
+  makeEl('a', { textContent: 'Dual-Role TreeSHAP', dataset: { openTab: 'shap' } }),
+  makeEl('a', { textContent: 'GitHub Profile', dataset: {} })
+];
+
+const singleMap = {
+  '#grid': grid, '#cell-detail': cellDetail, '#py': pyOut, '#sql': sqlOut, '#result': resOut,
+  '#spark-badge': sparkBadge, '#spark-custom': sparkCustom, '#mask-k': maskSlider, '#mask-k-val': maskVal,
+  '#shap-global': shapGlobal, '#shap-local': shapLocal, '#shap-summary': shapSummary,
+  '#mizan-score': mizanSlider, '#mizan-score-val': mizanScoreVal, '#mizan-chunks': mizanChunks,
+  '#mizan-gate-label': mizanGateLabel, '#mizan-out-title': mizanOutTitle, '#mizan-out-desc': mizanOutDesc,
+  '#mizan-verdict': mizanVerdict, '#mizan-badge': mizanBadge, '#palette': palette,
+  '#cmd-open': cmdOpen, '#cmd-close': cmdClose, '#cmd-input': cmdInput,
+  '#stage': canvas, '#stage-hint': stageHint, '#motion': motion
+};
+
+const multiMap = {
+  '[role="tab"][data-tab]': tabBtns,
+  '[role="tabpanel"]': tabPanels,
+  '[data-value]': sparkBtns,
+  '[data-ds]': dsBtns,
+  '#mizan-stages li': mizanStages,
+  '[data-score]': mizanBtns,
+  '[data-filter]': filterBtns,
+  '#gallery .project-card': projectCards,
+  '#cmd-list a': cmdLinks,
+  '[data-mode]': modeBtns
+};
+
+const document = {
+  querySelector: s => singleMap[s] || null,
+  querySelectorAll: s => multiMap[s] || [],
+  createElement: tag => makeEl(tag),
+  addEventListener() {}
+};
+
+vm.runInNewContext(fs.readFileSync('main.js', 'utf8'), {
+  document,
+  matchMedia: () => ({ matches: true }),
+  cancelAnimationFrame() {},
+  requestAnimationFrame: () => 1
+});
+
+// Verify 59-cell interactive matrix
+assert.equal(grid.children.length, 59);
+grid.children[0].onclick();
+assert(cellDetail.children[0].textContent.includes('Case #01'));
+grid.children[58].onclick();
+assert(cellDetail.children[0].textContent.includes('udf_091_boundary_fstring'));
+
+// Verify SparkWeave 3VL Compiler presets + custom Arabic normalization
+sparkBtns[0].onclick();
+assert.equal(pyOut.textContent, '"[None]"');
+assert.equal(sqlOut.textContent, 'NULL');
+sparkBtns[1].onclick();
+assert.equal(pyOut.textContent, '"[مرحبا بكم 123]"');
+assert.equal(sqlOut.textContent, '"[مرحبا بكم 123]"');
+sparkBtns[2].onclick();
+assert.equal(pyOut.textContent, '"[اداره مدرسه امنه]"');
+assert.equal(sqlOut.textContent, '"[اداره مدرسه امنه]"');
+sparkCustom.value = 'أَهلًا ٢٠٢٦';
+sparkCustom.oninput();
+assert.equal(pyOut.textContent, '"[اهلا 2026]"');
+assert.equal(sqlOut.textContent, '"[اهلا 2026]"');
+
+// Verify TreeSHAP Explorer
+assert.equal(shapGlobal.children.length, 6);
+dsBtns[1].onclick();
+maskSlider.value = '3';
+maskSlider.oninput();
+assert.equal(maskVal.textContent, '3 / 6 features kept');
+assert(shapSummary.textContent.includes('NSL-KDD'));
+
+// Verify MIZAN 0.24 Anti-Hallucination Gate
+mizanBtns[2].onclick(); // 0.14 -> refused
+assert.equal(mizanBadge.textContent, 'Safe Refusal');
+assert.equal(mizanStages[5].className, 'refused');
+mizanBtns[0].onclick(); // 0.81 -> pass
+assert.equal(mizanBadge.textContent, 'Grounded Answer');
+assert.equal(mizanStages[5].className, 'active');
+
+// Verify 7-system domain gallery filter
+assert.equal(projectCards.length, 7);
+filterBtns[1].onclick(); // ai
+assert.equal(projectCards.filter(c => !c.hidden).length, 3);
+filterBtns[0].onclick(); // all
+assert.equal(projectCards.filter(c => !c.hidden).length, 7);
+
+// Verify 3D mode switch + motion toggle + Command Palette
+modeBtns[1].onclick(); // Torus knot
+modeBtns[0].onclick(); // Proof lattice
+motion.onclick();
+assert.equal(motion.textContent, 'Pause');
+motion.onclick();
+assert.equal(motion.textContent, 'Rotate');
+cmdOpen.onclick();
+assert.equal(palette.open, true);
+cmdLinks[0].onclick();
+assert.equal(palette.open, false);
+assert.equal(tabPanels[1].hidden, false);
+
+console.log('Workbench (SparkWeave, TreeSHAP, MIZAN), 59-cell matrix, 3D modes, 7-system filter, and Ctrl+K palette passed.');
+
+// 3. Verify 40-record learning archive (library.js)
+const rows = [...html.matchAll(/<li data-kind="(\w+)">(.+?)<\/li>/g)].map(([, kind, textContent]) => ({ dataset: { kind }, textContent }));
+assert.equal(rows.length, 40);
+const controls = { records: { children: rows }, find: { value: '' }, kind: { value: '' }, tools: {}, total: {}, expand: { setAttribute() {} } };
+vm.runInNewContext(fs.readFileSync('library.js', 'utf8'), { document: { getElementById: id => controls[id] } });
+const visible = () => rows.filter(r => !r.hidden).length;
+assert.equal(visible(), 6);
+controls.expand.onclick();
+assert.equal(visible(), 40);
+for (const [kind, n] of [['Course', 20], ['Project', 18], ['Track', 2]]) {
+  controls.kind.value = kind; controls.kind.onchange(); controls.expand.onclick();
+  assert.equal(visible(), n);
+}
+controls.find.value = 'deep learning'; controls.find.oninput(); assert.equal(visible(), 1);
+controls.find.value = 'no such title'; controls.find.oninput(); assert.equal(visible(), 0);
 console.log('Archive counts, filters, search, empty state and asset paths passed.');
