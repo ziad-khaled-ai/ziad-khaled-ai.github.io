@@ -176,20 +176,44 @@ assert.equal(projectCards.filter(c => !c.hidden).length, 3);
 filterBtns[0].onclick(); // all
 assert.equal(projectCards.filter(c => !c.hidden).length, 7);
 
-// Verify 3D mode switch + motion toggle + Command Palette
-modeBtns[1].onclick(); // Torus knot
-modeBtns[0].onclick(); // Proof lattice
-motion.onclick();
-assert.equal(motion.textContent, 'Pause');
-motion.onclick();
-assert.equal(motion.textContent, 'Rotate');
+// Check that every sculpture control has a corresponding form.
+assert.deepEqual(Array.from(html.matchAll(/data-shape="(\d)"/g), m => m[1]), ['0','1','2','3']);
+{
+  const handlers = {};
+  const control = id => ({
+    dataset:{shape:String(id)}, classList:{toggle(){}},
+    addEventListener(type,callback){handlers[id+type]=callback},
+    setAttribute(key,value){this[key]=value}
+  });
+  const switches = [0,1,2,3].map(control);
+  const rotate = control('motion');
+  let dots = 0, scheduled;
+  const ctx = {createRadialGradient:()=>({addColorStop(){}}),clearRect(){},
+    drawImage(){},fillRect(x,y){assert(Number.isFinite(x+y)); dots++}};
+  const stage = {getContext:()=>ctx,addEventListener(){},width:400,height:400};
+  const fake = {querySelector:id=>id==='#stage'?stage:rotate,
+    querySelectorAll:()=>switches,createElement:()=>stage,addEventListener(){}};
+  class Observer {observe(){}}
+  vm.runInNewContext(fs.readFileSync('sculpture.js','utf8'),{
+    document:fake,matchMedia:()=>({matches:true,addEventListener(){}}),
+    requestAnimationFrame:fn=>{scheduled=fn;return 1},
+    ResizeObserver:Observer,IntersectionObserver:Observer
+  });
+  assert.equal(rotate.textContent,'Rotate');
+  switches.forEach((button,i)=>{
+    handlers[i+'click'](); dots=0;scheduled(100+i);
+    assert(dots>3000);assert.equal(button['aria-pressed'],'true');
+  });
+  handlers.motionclick();assert.equal(rotate.textContent,'Pause');
+  handlers.motionclick();assert.equal(rotate.textContent,'Rotate');
+}
 cmdOpen.onclick();
 assert.equal(palette.open, true);
 cmdLinks[0].onclick();
 assert.equal(palette.open, false);
 assert.equal(tabPanels[1].hidden, false);
 
-console.log('Workbench (SparkWeave, TreeSHAP, MIZAN), 59-cell matrix, 3D modes, 7-system filter, and Ctrl+K palette passed.');
+console.log('Workbench (SparkWeave, TreeSHAP, MIZAN), 59-cell matrix, 3D controls, 7-system filter, and Ctrl+K palette passed.');
 
 // 3. Verify 40-record learning archive (library.js)
 const rows = [...html.matchAll(/<li data-kind="(\w+)">(.+?)<\/li>/g)].map(([, kind, textContent]) => ({ dataset: { kind }, textContent }));

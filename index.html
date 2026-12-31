@@ -9,13 +9,18 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="gallery.css">
   <script defer src="library.js"></script>
   <script defer src="main.js"></script>
+  <script defer src="sculpture.js"></script>
+  <script defer src="gallery.js"></script>
+  <script defer src="studio.js"></script>
 </head>
 <body>
   <a class="skip" href="#work">Skip to content</a>
 
-  <header class="site-header">
+  <header class="site-header"><div class="progress" aria-hidden="true"></div>
     <div class="header-inner">
       <a class="brand" href="#top">
         <svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true">
@@ -25,12 +30,12 @@
       </a>
       <nav aria-label="Primary">
         <a href="#work">Research</a>
-        <a href="#lab">Workbench</a>
-        <a href="#projects">Systems</a>
+        <a href="#lab">Lab</a>
+        <a href="#projects">Projects</a>
         <a href="#capabilities">Stack</a>
         <a href="#credentials">Credentials</a>
         <button id="cmd-open" class="cmd-trigger" type="button" aria-haspopup="dialog" aria-controls="palette" hidden>
-          <span>Jump</span>
+          <span>Menu</span>
           <kbd>Ctrl K</kbd>
         </button>
         <a class="nav-ext" href="https://github.com/ziad-khaled-ai">GitHub ↗</a>
@@ -41,61 +46,43 @@
   <main id="top">
     <section class="hero">
       <div class="hero-copy">
-        <p class="hero-meta">Founder &amp; AI Researcher at Veriales Research · Los Angeles, CA</p>
-        <h1>Ziad<br>Khaled<span class="dot">.</span></h1>
-        <p class="lead">I engineer verifiable data compilers, explainable machine learning loops, and interactive 3D digital twins—where every claim resolves to executable evidence.</p>
+        <p class="hero-meta"><i></i> Founder · Veriales Research</p>
+        <h1>Ziad<br><em>Khaled</em><span class="dot">.</span></h1>
+        <p class="lead">I build data systems and 3D digital twins. My research asks how we can check the code AI writes and explain the decisions it makes.</p>
         <div class="hero-actions">
-          <a class="button" href="#lab">Open live workbench</a>
-          <a class="button-ghost" href="#projects">Inspect 7 systems</a>
+          <a class="button" href="#projects">Explore projects <span>↘</span></a>
+          <a class="button-ghost" href="#lab">Try the live lab <span>→</span></a>
         </div>
-        <dl class="hero-metrics" aria-label="Verified engineering highlights">
-          <div>
-            <dt>Pytest suite</dt>
-            <dd>1,546</dd>
-          </div>
-          <div>
-            <dt>Wave 3 match</dt>
-            <dd>58 / 59</dd>
-          </div>
-          <div>
-            <dt>SQL speedup</dt>
-            <dd>20.4×</dd>
-          </div>
-          <div>
-            <dt>Certifications</dt>
-            <dd>3 Assoc.</dd>
-          </div>
-        </dl>
       </div>
-
       <figure class="hero-visual">
+        <noscript><img src="assets/system-0.svg" width="300" alt="Digital classroom architecture"></noscript>
         <div class="canvas-stage">
-          <canvas id="stage" aria-label="Interactive 3D mathematical visualization. Drag to rotate." width="960" height="960"></canvas>
-          <span class="stage-hint" id="stage-hint">Drag to orbit</span>
+          <canvas id="stage" role="img" aria-label="Interactive 3D sculpture. Drag to rotate or select a form below." width="960" height="960"></canvas>
+          <span class="stage-hint" id="stage-hint">↔ Drag to orbit</span>
+          <span class="plate" aria-hidden="true">FIG. <span id="plate-no">01</span> / 04</span>
         </div>
         <figcaption>
-          <div class="stage-modes" role="group" aria-label="3D visualization mode">
-            <button id="mode-lattice" type="button" aria-pressed="true" data-mode="lattice">Proof Lattice</button>
-            <button id="mode-knot" type="button" aria-pressed="false" data-mode="knot">Torus (2,3)</button>
+          <div class="stage-modes" role="group" aria-label="Choose a sculpture">
+            <button type="button" aria-pressed="true" data-shape="0">Knot</button>
+            <button type="button" aria-pressed="false" data-shape="1">Globe</button>
+            <button type="button" aria-pressed="false" data-shape="2">City</button>
+            <button type="button" aria-pressed="false" data-shape="3">Lattice</button>
           </div>
           <button id="motion" type="button" hidden>Pause</button>
         </figcaption>
+        <a id="related" href="#lab">Explore model explanations ↗</a>
       </figure>
     </section>
-
-    <div class="affiliation">
-      <div class="affiliation-links">
-        <a href="https://github.com/veriales-research">Veriales Research ↗</a>
-        <a href="https://github.com/ziad-khaled-ai/null-semantics">null-semantics ↗</a>
-        <a href="https://github.com/ziad-khaled-ai?tab=repositories">Public repositories ↗</a>
-      </div>
-      <span>Compiler verification · Neuro-symbolic AI · Explainable MARL · Arabic NLP &amp; 3D Twins</span>
+    <div class="index-strip">
+      <a href="#work"><b>58 / 59</b> Spark cases matched</a>
+      <a href="#lab"><b>03</b> Live experiments</a>
+      <a href="#projects"><b>07</b> Engineering projects</a>
+      <a href="#credentials"><b>03</b> Certifications</a>
     </div>
-
     <section id="work" class="section">
       <header class="section-intro-head">
-        <h2>When does a compiler rewrite silently change the answer?</h2>
-        <p class="section-sub">Empirical, adversarially probed verification for Arabic NLP in Apache Spark and explainable multi-agent reinforcement learning.</p>
+        <p class="chapter">01 / Research</p><h2 class="title">When does a rewrite change the answer?</h2>
+        <p class="section-sub">A missing value in Arabic text processing reveals a difference between Python and Spark SQL.</p>
       </header>
 
       <div class="research-grid">
@@ -105,11 +92,11 @@
             <span class="pill">Private research</span>
           </div>
           <h3>SparkWeave-Arabic</h3>
-          <p>Row-wise Python user-defined functions bottleneck Arabic text normalization in Apache Spark. SparkWeave-Arabic compiles a restricted Python subset into Catalyst-native <strong>Apache Spark 4.2 SQL</strong> behind a mandatory AST safety gate, counterexample-guided repair (CEGIS), a Z3 SMT equivalence oracle, and calibrated mutation auditing.</p>
+          <p>I built a compiler that translates a subset of Python functions for Arabic text normalization into native Spark SQL. It checks the syntax first, then compares the two implementations on the same inputs.</p>
           <p>Across the Wave 3 single-column text evaluation on live Spark 4.2, the strict grammar compiler matched Python on <strong>58 of 59 cases</strong>. The single divergence exposed a three-valued logic trap: Python f-strings serialize a missing value as the literal text <code>"None"</code>, whereas Spark SQL propagates <code>NULL</code>.</p>
 
-          <details class="dossier" open>
-            <summary>Verification architecture &amp; sealed evidence manifest</summary>
+          <details class="dossier">
+            <summary>How I tested the compiler</summary>
             <div class="dossier-body">
               <dl class="spec-grid">
                 <div><dt>Corpus governance</dt><dd>94 Arabic UDFs across 6 epochs · 0/94 few-shot overlap</dd></div>
@@ -170,8 +157,8 @@
 
     <section id="lab" class="section">
       <header class="section-intro-head">
-        <h2>Interactive research workbench</h2>
-        <p class="section-sub">Three runnable client-side models demonstrating the exact verification, explainability, and anti-hallucination rules behind the systems above.</p>
+        <p class="chapter">02 / Interactive lab</p><h2 class="title">Run the experiment.</h2>
+        <p class="section-sub">Change an input to explore three simplified simulations. Each runs locally in your browser.</p>
       </header>
 
       <div class="workbench">
@@ -289,8 +276,8 @@ return f"[{norm}]"</pre>
     <section id="projects" class="section">
       <div class="section-head">
         <div>
-          <h2>Selected engineering systems</h2>
-          <p class="section-sub">Seven end-to-end systems built across IoT digital twins, zero-dependency experimentation, Arabic legal RAG, semantic ontologies, and 3D full-stack platforms.</p>
+          <p class="chapter">03 / Project archive</p><h2 class="title">Selected systems.</h2>
+        <p class="section-sub">Seven projects across machine learning, software engineering and digital twins. Filter by domain or open a project to explore its architecture.</p>
         </div>
         <div class="filter-bar" role="group" aria-label="Filter systems by domain">
           <button type="button" aria-pressed="true" data-filter="all">All (7)</button>
@@ -491,8 +478,8 @@ return f"[{norm}]"</pre>
 
     <section id="capabilities" class="section">
       <header class="section-intro-head">
-        <h2>Technical stack</h2>
-        <p class="section-sub">Tools used in shipped systems, verified test suites, and research artifacts.</p>
+        <p class="chapter">04 / Toolbox</p><h2 class="title">Technical stack.</h2>
+        <p class="section-sub">The tools behind the projects, grouped by the problems they solve.</p>
       </header>
 
       <div class="skills-grid">
@@ -583,8 +570,8 @@ return f"[{norm}]"</pre>
 
     <section id="credentials" class="section">
       <header class="section-intro-head">
-        <h2>Education &amp; credentials</h2>
-        <p class="section-sub">Formal computer science and data science foundation backed by three professional certifications and a searchable learning archive.</p>
+        <p class="chapter">05 / Background</p><h2 class="title">Education &amp; credentials.</h2>
+        <p class="section-sub">Data science at Helwan National University, professional certifications and a searchable learning archive.</p>
       </header>
 
       <div class="split credentials-split">
@@ -678,7 +665,7 @@ return f"[{norm}]"</pre>
 
   <footer class="site-footer">
     <div class="footer-brand">
-      <span class="domain-label">Veriales Research · Los Angeles, CA</span>
+      <span class="domain-label">Founder · Veriales Research</span>
       <h3>Ziad Khaled</h3>
     </div>
     <div class="footer-links">
