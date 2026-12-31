@@ -1,3 +1,4 @@
+const embedded=parent!==window&&location.protocol!=='file:';
 const $=s=>document.querySelector(s),world=$('#world'),dir=$('#directory'),article=$('article'),current=$('#current'),mapBtn=$('#map'),listBtn=$('#list');
 let blockUntil=0,active=1,t=0,frame=0,mode='city',down,origin='city',loaded;
 const pins=projects.map(([name,place],i)=>{
@@ -20,7 +21,8 @@ function move(end){
 }
 const slugs=['sparkweave','classroom','mizan','byd','simulation','ontology','prova'];
 function view(v){
- if(location.protocol!=='file:'){
+ if(embedded)parent.postMessage({atlas:v==='case'?slugs[active]:v==='list'?'index':'city'},location.origin);
+ else if(location.protocol!=='file:'){
  const hash=v==='case'?'#'+slugs[active]:v==='list'?'#index':'';
  if(location.hash!==hash)history.replaceState(null,'',location.pathname+location.search+hash)
  }
@@ -61,11 +63,26 @@ world.onpointercancel=()=>down=null;
 world.onpointerup=e=>{if(!down||world.inert)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];down=null;
  if(e.pointerType!=="mouse"&&Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){blockUntil=performance.now()+480;e.preventDefault();cycle(dx<0?1:-1);return}
  if(Math.hypot(dx,dy)<12&&!e.target.closest('.pin')){let i=hit(e);if(i!=null)openCase(i)}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')back();if(mode!=='list'&&['ArrowLeft','ArrowRight'].includes(e.key)){cycle(e.key==='ArrowLeft'?-1:1);if(mode==='city'&&!world.inert)pins[active].focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(mode==='city'&&embedded)parent.postMessage({atlas:'close'},location.origin);else back()}if(mode!=='list'&&['ArrowLeft','ArrowRight'].includes(e.key)){cycle(e.key==='ArrowLeft'?-1:1);if(mode==='city'&&!world.inert)pins[active].focus()}});
 function route(){
  const i=slugs.indexOf(location.hash.slice(1));
  if(i>=0){active=i;render();openCase(i)}
  else if(location.hash==='#index')indexView();
  else {view('city');t=0;render()}
+}
+$('#light').onclick=()=>{
+ const night=document.body.classList.toggle('night');
+ const label=night?'Switch to daylight':'Switch to night';
+ $('#light').textContent=night?'☀':'☾';$('#light').title=label;$('#light').setAttribute('aria-label',label);
+ document.querySelector('meta[name=theme-color]').content=night?'#08131c':'#e9e5dc';render()
+};
+if(embedded){
+ $('.synapse').textContent='← Back';
+ document.addEventListener('click',e=>{
+ const link=e.target.closest('a');if(!link)return;
+ e.preventDefault();
+ if(link.matches('.brand'))home();
+ else parent.postMessage({atlas:link.matches('.detail-link')?'go':'close',hash:link.hash},location.origin)
+ })
 }
 window.onresize=render;window.addEventListener('hashchange',route);route()
