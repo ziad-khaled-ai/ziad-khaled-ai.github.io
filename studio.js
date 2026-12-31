@@ -66,6 +66,6 @@
         }
       });
     },{rootMargin:'0px 0px -4% 0px'});
-    document.querySelectorAll('.section-intro-head,.section-head,.skills-grid article,.credentials-split article').forEach(el=>reveal.observe(el));
+    document.querySelectorAll('.section-intro-head,.section-head,.skills-grid .skill-group,.credentials-split article').forEach(el=>reveal.observe(el));
   }
 })();

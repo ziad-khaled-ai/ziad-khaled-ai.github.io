@@ -116,12 +116,14 @@
   if (paused) document.body.classList.add('sky-off');
   label();
 
-  window.addEventListener('message', e => {
-    if (e.origin !== location.origin) return;
-    if (typeof e.data?.skyPaused === 'boolean' && e.data.skyPaused !== paused) {
-      applyPauseState(e.data.skyPaused, false);
-    }
-  });
+  if (city && parent !== window) {
+    window.addEventListener('message', e => {
+      if (location.origin === 'null' || e.source !== parent || e.origin !== location.origin) return;
+      if (typeof e.data?.skyPaused === 'boolean' && e.data.skyPaused !== paused) {
+        applyPauseState(e.data.skyPaused, false);
+      }
+    });
+  }
   window.addEventListener('sky-pause-sync', e => {
     if (typeof e.detail === 'boolean' && e.detail !== paused) applyPauseState(e.detail, false);
   });

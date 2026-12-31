@@ -102,16 +102,17 @@
   function render(i) {
     if (i < 0) {
       view.close();
-      if (returnY != null) {
-        window.scrollTo({top:returnY,behavior:'instant'});
-        returnY = null;
-      }
       document.title = baseTitle;
-      if (opener?.isConnected) opener.focus({preventScroll:true});
-      else {
-        gallery.scrollIntoView({behavior:'instant'});
-        tabs[active]?.focus({preventScroll:true});
+      const keepProjects = !location.hash || location.hash === '#projects';
+      if (keepProjects) {
+        if (returnY != null) window.scrollTo({top:returnY,behavior:'instant'});
+        if (opener?.isConnected) opener.focus({preventScroll:true});
+        else {
+          gallery.scrollIntoView({behavior:'instant'});
+          tabs[active]?.focus({preventScroll:true});
+        }
       }
+      returnY = null;
       opener = null;
       return;
     }
@@ -170,6 +171,7 @@
     const thumb = link.cloneNode(false);
     thumb.className = 'case-thumb';
     thumb.tabIndex = -1;
+    thumb.setAttribute('aria-hidden','true');
     img.replaceWith(thumb);
     thumb.append(img);
     card.querySelector('.dossier').before(link);

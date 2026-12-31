@@ -115,10 +115,10 @@
             <summary>How I tested the compiler</summary>
             <div class="dossier-body">
               <dl class="spec-grid">
-                <div><dt>Corpus governance</dt><dd>94 Arabic UDFs across 6 epochs · 0/94 few-shot overlap</dd></div>
-                <div><dt>Strict compiler</dt><dd>53/53 (100%) pre-Wave-3 · 58/59 (98.3%) Wave 3 on Spark 4.2</dd></div>
-                <div><dt>Mutation proof audit</dt><dd>158/158 resolved (121 killed, 37 proved equivalent under abstraction; 46/46 SMT-LIB re-checked)</dd></div>
-                <div><dt>3-way runtime &amp; suite</dt><dd>Up to 20.4× single-node speedup (10K rows, 0 row mismatches) · 1,546 pytest tests · 765-entry SHA-256 manifest</dd></div>
+                <div><dt>Dev corpus &amp; AST gate</dt><dd>94 Arabic UDFs across 6 epochs (0/94 few-shot overlap) · Wave 3 AST gate 61/94 (64.9%; pre-Wave-3 54/94 = 57.4%)</dd></div>
+                <div><dt>Strict compiler</dt><dd>53/53 (100%) pre-Wave-3 · 58/59 (98.3%) Wave 3 single-column text domain on Spark 4.2</dd></div>
+                <div><dt>Mutation proof audit</dt><dd>158/158 resolved (121 refuted, 37 conditional-equivalent under abstraction; 46/46 SMT-LIB re-checked; live H2-on-Spark diagnostic rejected 31/182 historical non-strict pairs incl. 10/37 SMT pairs)</dd></div>
+                <div><dt>3-way runtime, suite &amp; manifest</dt><dd>Up to 20.4× single-node speedup (10K rows, synthetic single-column, 0 row mismatches) · 1,546 collected pytest tests (1,537 passed, 9 skipped full Spark; 129/129 Spark-marked) · 469-entry SHA-256 manifest (v3, M001–M791)</dd></div>
               </dl>
             </div>
           </details>
@@ -211,14 +211,17 @@
           <div class="split lab-compare">
             <div class="code-pane">
               <span class="pane-label">Python UDF · clean_arabic + f"[{x}]"</span>
-              <pre>norm = clean_arabic(x)
+              <pre>norm = None if x is None else clean_arabic(x)
 return f"[{norm}]"</pre>
               <output id="py">"[None]"</output>
             </div>
             <div class="code-pane">
               <span class="pane-label">Native Spark 4.2 Catalyst SQL</span>
               <pre>concat('[',
-  regexp_replace(translate(x, 'أإآةى', 'اااهي'), '[\\u064B-\\u065F\\u0640]', ''),
+  regexp_replace(
+    translate(x, 'أإآةى٠١٢٣٤٥٦٧٨٩', 'اااهي0123456789'),
+    '[\\u064B-\\u065F\\u0640]', ''
+  ),
 ']')</pre>
               <output id="sql">NULL</output>
             </div>
@@ -309,7 +312,7 @@ return f"[{norm}]"</pre>
       <div class="section-head">
         <div>
           <p class="chapter">03 / Project archive</p><h2 class="title">Selected systems.</h2>
-        <p class="section-sub">Seven projects across machine learning, software engineering and digital twins. Filter by domain or open a project to explore its architecture.</p>
+        <p class="section-sub">Seven projects across machine learning, software engineering and digital twins. Filter by domain or open a case study. Source repositories for active research and academic capstones remain private during evaluation.</p>
         </div>
         <div class="filter-bar" role="group" aria-label="Filter systems by domain">
           <button type="button" aria-pressed="true" data-filter="all">All (7)</button>
@@ -714,7 +717,7 @@ return f"[{norm}]"</pre>
         <input id="cmd-input" type="search" placeholder="Jump to research, workbench, systems, or GitHub..." autocomplete="off">
         <button id="cmd-close" type="button" aria-label="Close">Esc</button>
       </div>
-      <ul id="cmd-list" class="cmd-list" role="listbox">
+      <ul id="cmd-list" class="cmd-list">
         <li><a href="atlas/index.html" data-cmd>ATLAS — Interactive 3D Project City<span>3D City ↗</span></a></li>
         <li><a href="#work" data-cmd>SparkWeave-Arabic &amp; Wave 3 Benchmark<span>Research</span></a></li>
         <li><a href="#lab" data-cmd data-open-tab="spark">SparkWeave 3VL Arabic Compiler Lab<span>Workbench</span></a></li>

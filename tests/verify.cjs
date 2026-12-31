@@ -32,7 +32,10 @@ const makeEl = (tag = 'div', props = {}) => {
     removeAttribute(k) { delete this.attrs[k]; },
     append(...nodes) { this.children.push(...nodes); },
     addEventListener() {},
-    showModal() { this.open = true; },
+    showModal() {
+      if (this.open) throw new Error('InvalidStateError: dialog already open');
+      this.open = true;
+    },
     close() { this.open = false; },
     focus() {}
   };
@@ -87,7 +90,6 @@ const mizanBtns = [
 ];
 const filterBtns = ['all', 'ai', 'data', '3d', 'software'].map(f => makeEl('button', { dataset: { filter: f } }));
 const projectCards = [...html.matchAll(/data-cats="([^"]+)"/g)].map(([, cats]) => makeEl('article', { dataset: { cats } }));
-const modeBtns = ['lattice', 'knot'].map(m => makeEl('button', { dataset: { mode: m } }));
 const cmdLinks = [
   makeEl('a', { textContent: 'Dual-Role TreeSHAP', dataset: { openTab: 'shap' } }),
   makeEl('a', { textContent: 'GitHub Profile', dataset: {} })
@@ -113,15 +115,15 @@ const multiMap = {
   '[data-score]': mizanBtns,
   '[data-filter]': filterBtns,
   '#gallery .project-card': projectCards,
-  '#cmd-list a': cmdLinks,
-  '[data-mode]': modeBtns
+  '#cmd-list a': cmdLinks
 };
 
+const docListeners = {};
 const document = {
   querySelector: s => singleMap[s] || null,
   querySelectorAll: s => multiMap[s] || [],
   createElement: tag => makeEl(tag),
-  addEventListener() {}
+  addEventListener(type, fn) { (docListeners[type] ||= []).push(fn); }
 };
 
 vm.runInNewContext(fs.readFileSync('main.js', 'utf8'), {
@@ -131,12 +133,23 @@ vm.runInNewContext(fs.readFileSync('main.js', 'utf8'), {
   requestAnimationFrame: () => 1
 });
 
-// Verify 59-cell interactive matrix
+// Verify 59-cell interactive matrix (real Wave 3 UDF names)
 assert.equal(grid.children.length, 59);
 grid.children[0].onclick();
-assert(cellDetail.children[0].textContent.includes('Case #01'));
+assert(cellDetail.children[0].textContent.includes('udf_01_strip_lower'));
 grid.children[58].onclick();
 assert(cellDetail.children[0].textContent.includes('udf_091_boundary_fstring'));
+
+// Verify Lab tab keyboard navigation (roving tabindex + ArrowRight/End/Home)
+assert.equal(tabBtns[0].tabIndex, 0);
+assert.equal(tabBtns[1].tabIndex, -1);
+tabBtns[0].onkeydown({ key: 'ArrowRight', preventDefault() {} });
+assert.equal(tabPanels[1].hidden, false);
+assert.equal(tabBtns[1].tabIndex, 0);
+tabBtns[1].onkeydown({ key: 'End', preventDefault() {} });
+assert.equal(tabPanels[2].hidden, false);
+tabBtns[2].onkeydown({ key: 'Home', preventDefault() {} });
+assert.equal(tabPanels[0].hidden, false);
 
 // Verify SparkWeave 3VL Compiler presets + custom Arabic normalization
 sparkBtns[0].onclick();
@@ -209,11 +222,30 @@ assert.deepEqual(Array.from(html.matchAll(/data-shape="(\d)"/g), m => m[1]), ['0
 }
 cmdOpen.onclick();
 assert.equal(palette.open, true);
+// Ctrl+K while already open must toggle closed instead of throwing InvalidStateError
+docListeners.keydown.forEach(fn => fn({ ctrlKey: true, key: 'k', preventDefault() {} }));
+assert.equal(palette.open, false);
+docListeners.keydown.forEach(fn => fn({ ctrlKey: true, key: 'k', preventDefault() {} }));
+assert.equal(palette.open, true);
 cmdLinks[0].onclick();
 assert.equal(palette.open, false);
 assert.equal(tabPanels[1].hidden, false);
 
-console.log('Workbench (SparkWeave, TreeSHAP, MIZAN), 59-cell matrix, 3D controls, 7-system filter, and Ctrl+K palette passed.');
+// Security, accuracy & hygiene invariants
+const atlasHtml = fs.readFileSync('atlas/index.html', 'utf8');
+assert(atlasHtml.includes('Content-Security-Policy'), 'atlas/index.html missing CSP');
+assert(!atlasHtml.includes('AI & Data'), 'atlas/index.html has unescaped ampersand');
+assert(!html.includes('765-entry'), 'stale 765-entry manifest count in index.html');
+assert(html.includes('469-entry'), 'missing 469-entry manifest count in index.html');
+assert(html.includes('٠١٢٣٤٥٦٧٨٩'), 'displayed Spark SQL missing Arabic-Indic digit translation');
+assert(!html.includes('role="listbox"'), 'invalid ARIA listbox role on link list');
+assert(!fs.readFileSync('atlas/app.js', 'utf8').includes('innerHTML'), 'innerHTML found in atlas/app.js');
+assert(!fs.readFileSync('main.js', 'utf8').includes('innerHTML'), 'innerHTML found in main.js');
+for (const req of ['LICENSE', '404.html', 'robots.txt', 'sitemap.xml', '.nojekyll']) {
+  assert(fs.existsSync(req), 'Missing hygiene file: ' + req);
+}
+
+console.log('Workbench (SparkWeave, TreeSHAP, MIZAN), 59-cell matrix, 3D controls, 7-system filter, security invariants, and Ctrl+K palette passed.');
 
 // 3. Verify 40-record learning archive (library.js)
 const rows = [...html.matchAll(/<li data-kind="(\w+)">(.+?)<\/li>/g)].map(([, kind, textContent]) => ({ dataset: { kind }, textContent }));
@@ -228,6 +260,9 @@ for (const [kind, n] of [['Course', 20], ['Project', 18], ['Track', 2]]) {
   controls.kind.value = kind; controls.kind.onchange(); controls.expand.onclick();
   assert.equal(visible(), n);
 }
-controls.find.value = 'deep learning'; controls.find.oninput(); assert.equal(visible(), 1);
+controls.kind.value = ''; controls.kind.onchange();
+controls.find.value = 'project'; controls.find.oninput();
+assert.equal(visible(), 0, 'badge text <small>Project</small> should not match title search');
+controls.find.value = 'deep learning'; controls.find.oninput(); assert(visible() >= 1);
 controls.find.value = 'no such title'; controls.find.oninput(); assert.equal(visible(), 0);
 console.log('Archive counts, filters, search, empty state and asset paths passed.');

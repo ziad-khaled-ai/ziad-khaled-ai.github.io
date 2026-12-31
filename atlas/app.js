@@ -1,17 +1,49 @@
-const embedded=parent!==window&&location.protocol!=='file:';
+let embedded=false;
+if(parent!==window&&location.protocol!=='file:'&&location.origin!=='null'){
+ try{embedded=parent.location.origin===location.origin}catch{}
+}
 const $=s=>document.querySelector(s),world=$('#world'),dir=$('#directory'),article=$('article'),current=$('#current'),mapBtn=$('#map'),listBtn=$('#list');
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+const SVG_NS='http://www.w3.org/2000/svg';
+function makeThemeIcon(kind){
+ const svg=document.createElementNS(SVG_NS,'svg');
+ svg.setAttribute('viewBox','0 0 20 20');
+ svg.setAttribute('width',kind==='sun'?'18':'17');
+ svg.setAttribute('height',kind==='sun'?'18':'17');
+ svg.setAttribute('fill','none');
+ svg.setAttribute('stroke','currentColor');
+ svg.setAttribute('stroke-width','1.8');
+ svg.setAttribute('stroke-linecap','round');
+ if(kind==='moon')svg.setAttribute('stroke-linejoin','round');
+ svg.setAttribute('aria-hidden','true');
+ if(kind==='sun'){
+  const c=document.createElementNS(SVG_NS,'circle');
+  c.setAttribute('cx','10');c.setAttribute('cy','10');c.setAttribute('r','3.6');
+  const p=document.createElementNS(SVG_NS,'path');
+  p.setAttribute('d','M10 2.2v2.1M10 15.7v2.1M2.2 10h2.1M15.7 10h2.1M4.5 4.5l1.5 1.5M14 14l1.5 1.5M15.5 4.5 14 6M6 14l-1.5 1.5');
+  svg.append(c,p);
+ }else{
+  const p=document.createElementNS(SVG_NS,'path');
+  p.setAttribute('d','M15.4 12.6A6.5 6.5 0 0 1 7.4 4.6a6.5 6.5 0 1 0 8 8Z');
+  svg.append(p);
+ }
+ return svg;
+}
 let blockUntil=0,active=1,t=0,frame=0,mode='city',down,origin='city',loaded;
 const pins=projects.map(([name,place],i)=>{
- let pin=document.createElement('button');pin.className='pin';pin.setAttribute('aria-label',name);pin.innerHTML='<span>'+num(i)+'</span><strong>'+name+'</strong>';
+ const pin=el('button','pin');pin.setAttribute('aria-label',name);
+ pin.append(el('span','',num(i)),el('strong','',name));
  pin.onfocus=()=>select(i);pin.onclick=e=>{if(!e.detail||performance.now()>blockUntil)openCase(i)};$('#pins').append(pin);
- let row=document.createElement('button');row.innerHTML='<small>'+num(i)+'</small>'+name+'<em>'+place+'</em>↗';row.onclick=()=>openCase(i);dir.append(row);return pin
+ const row=el('button');
+ row.append(el('small','',num(i)),document.createTextNode(name),el('em','',place),document.createTextNode('↗'));
+ row.onclick=()=>openCase(i);dir.append(row);return pin
 });
 function render(){
  document.body.dataset.active=String(active);
  window.dispatchEvent(new CustomEvent('atlas-select',{detail:active}));
  draw(active,t);
  pins.forEach((p,i)=>{let [x,y,h]=lots[i];if(!window.atlas3D){p.style.left=ox+scale*x+'px';p.style.top=oy+scale*(y-h-13)+'px'}p.classList.toggle('chosen',active===i)});
- current.innerHTML='<small>'+num(active)+' / 07</small>'+projects[active][0]+(mode==='case'?'':' ↗');
+ current.replaceChildren(el('small','',num(active)+' / 07'),document.createTextNode(projects[active][0]+(mode==='case'?'':' ↗')));
 }
 function select(i){if(mode==='city'&&i!==active){active=i;render()}}
 function move(end){
@@ -37,36 +69,34 @@ function openCase(i){
  document.body.classList.remove('exterior');
  if(mode!=='case')origin=mode;
  active=i;let [name,place,title,q,a,b,tech]=projects[i];
- view('case');article.innerHTML='<button class="back">← Back to '+(origin==='list'?'index':'city')+'</button><div class="label"><b></b>'+num(i)+' / '+place.toUpperCase()+'</div><h2>'+name+'</h2><em>'+title+'</em><h3>'+q+'</h3><p>'+a+'</p><p>'+b+'</p><div class="tech">'+tech+'</div>';
- const link=document.createElement('a');
- link.className='detail-link';link.href='../index.html#'+(i===0?'work':i===4?'tree-shap':'case/'+slugs[i]);
- link.textContent=i===0||i===4?'Read the research in SYNAPSE ↗':'Read the full case study in SYNAPSE ↗';
- const copy=document.createElement('button');
- copy.className='copy';copy.textContent='Copy link';
+ view('case');
+ const backBtn=el('button','back','← Back to '+(origin==='list'?'index':'city'));
+ backBtn.onclick=back;
+ const compare=el('button','inspect','Show exterior');
+ compare.onclick=()=>{
+  const update=()=>{
+    const outside=document.body.classList.toggle('exterior');
+    compare.textContent=outside?'Show interior':'Show exterior';
+    render()
+  };
+  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(update);
+  else update()
+ };
+ const label=el('div','label');
+ label.append(el('b'),document.createTextNode(num(i)+' / '+place.toUpperCase()));
+ const link=el('a','detail-link',i===0||i===4?'Read the research in SYNAPSE ↗':'Read the full case study in SYNAPSE ↗');
+ link.href='../index.html#'+(i===0?'work':i===4?'tree-shap':'case/'+slugs[i]);
+ const copy=el('button','copy','Copy link');
  copy.onclick=async()=>{
   const url='https://ziad-khaled-ai.github.io/?atlas='+slugs[i];
   try{await navigator.clipboard.writeText(url);copy.textContent='Link copied'}
-  catch{const field=document.createElement('input');field.value=url;field.readOnly=true;field.setAttribute('aria-label','Project link');copy.replaceWith(field);field.select()}
+  catch{const field=el('input');field.value=url;field.readOnly=true;field.setAttribute('aria-label','Project link');copy.replaceWith(field);field.select()}
  };
- article.append(link,copy);
- {
-  const compare=document.createElement('button');
-  compare.className='inspect';compare.textContent='Show exterior';
-  compare.onclick=()=>{
-   const update=()=>{
-     const outside=document.body.classList.toggle('exterior');
-     compare.textContent=outside?'Show interior':'Show exterior';
-     render()
-   };
-   if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(update);
-   else update()
-  };
-  article.querySelector('.back').after(compare)
- }
- article.scrollTop=0;article.querySelector('button').onclick=back;article.focus({preventScroll:true});
+ article.replaceChildren(backBtn,compare,label,el('h2','',name),el('em','',title),el('h3','',q),el('p','',a),el('p','',b),el('div','tech',tech),link,copy);
+ article.scrollTop=0;article.focus({preventScroll:true});
  if(window.atlas3D){if(t===1)render();else move(1);return}
- if(!loaded)loaded=new Promise(resolve=>{let script=document.createElement('script');script.src='buildings/interior.js';script.onload=resolve;document.head.append(script)});
- loaded.then(()=>{if(mode!=='case'||active!==i)return;if(!tiles[i][3])tiles[i][3]=layer(interior,i);if(t===1){render()}else move(1)})
+ if(!loaded)loaded=new Promise((resolve,reject)=>{let script=document.createElement('script');script.src='buildings/interior.js';script.onload=resolve;script.onerror=()=>{loaded=null;reject(new Error('Failed to load interior.js'))};document.head.append(script)});
+ loaded.then(()=>{if(mode!=='case'||active!==i)return;if(!tiles[i][3])tiles[i][3]=layer(interior,i);if(t===1){render()}else move(1)}).catch(()=>{})
 }
 function home(){view('city');move(0);mapBtn.focus()}
 function indexView(){document.body.classList.remove("moving");view('list');cancelAnimationFrame(frame);t=0;render();filterProjects();query.focus({preventScroll:true})}
@@ -96,7 +126,7 @@ world.onpointerup=e=>{if(!down||world.inert)return;let dx=e.clientX-down[0],dy=e
  if(Math.hypot(dx,dy)<12&&!e.target.closest('.pin')){let i=hit(e);if(i!=null)openCase(i)}};
 document.addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey)return;
- if(e.target===query&&e.key!=='Escape')return;
+ if(e.target?.tagName==='INPUT'&&e.key!=='Escape')return;
  if(e.key==='/'){e.preventDefault();indexView();query.select();return}
  if(/^[1-7]$/.test(e.key)){openCase(Number(e.key)-1);return}
  if(e.key==='Escape'&&mode==='list'&&query.value){e.preventDefault();query.value='';filterProjects();return}
@@ -140,14 +170,10 @@ const query=$('#query');
  else if(location.hash==='#index')indexView();
  else {view('city');t=0;render()}
 }
-const themeIcons={
- sun:'<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 2.2v2.1M10 15.7v2.1M2.2 10h2.1M15.7 10h2.1M4.5 4.5l1.5 1.5M14 14l1.5 1.5M15.5 4.5 14 6M6 14l-1.5 1.5"/></svg>',
- moon:'<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.4 12.6A6.5 6.5 0 0 1 7.4 4.6a6.5 6.5 0 1 0 8 8Z"/></svg>'
-};
 $('#light').onclick=()=>{
  const night=document.body.classList.toggle('night');
  const label=night?'Switch to daylight':'Switch to night';
- $('#light').innerHTML=night?themeIcons.sun:themeIcons.moon;$('#light').title=label;$('#light').setAttribute('aria-label',label);
+ $('#light').replaceChildren(makeThemeIcon(night?'sun':'moon'));$('#light').title=label;$('#light').setAttribute('aria-label',label);
  document.querySelector('meta[name=theme-color]').content=night?'#08131c':'#e9e5dc';render()
 };
 if(embedded){
@@ -163,7 +189,7 @@ if(embedded){
 if(embedded){
  document.body.setAttribute('data-sleep','');
  window.addEventListener('message',e=>{
-   if(e.source!==parent||e.origin!==location.origin)return;
+   if(location.origin==='null'||e.source!==parent||e.origin!==location.origin)return;
    const route=e.data?.cityRoute;
    if(route==='sleep'){document.body.setAttribute('data-sleep','');return}
    document.body.removeAttribute('data-sleep');

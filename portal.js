@@ -41,7 +41,12 @@
   }
   let flightStart=0;
   function display(slug) {
-    if(page.open||!allowed.has(slug))return;
+    if (!allowed.has(slug)) return;
+    if (page.open) {
+      slugNow = slug;
+      send(slug);
+      return;
+    }
     baseTitle=document.title;
     scrollYBefore=window.scrollY;
     slugNow=slug;
@@ -98,7 +103,7 @@
     if(page.classList.contains('leaving'))return;
     if(motion.matches){finishLeave();return}
     page.classList.add('leaving');
-    if(slugNow==='city'&&flight&&origin===card&&frame.contentDocument?.body?.classList.contains('night')){
+    if(slugNow==='city'&&flight&&origin===card&&frame?.contentDocument?.body?.classList.contains('night')){
       bridge.hidden=false;
       bridge.getAnimations().forEach(a=>a.cancel());
       flight.playbackRate=-2.3;flight.play()
@@ -116,6 +121,7 @@
     }
   }
   function route() {
+    if (location.protocol === 'file:') return;
     const slug=new URL(location.href).searchParams.get('atlas');
     if (allowed.has(slug)) display(slug);
     else hide();
@@ -137,7 +143,7 @@
     frame?.contentWindow?.postMessage({skyPaused:!!e.detail},location.origin)
   });
   window.addEventListener('message',e=>{
-    if(!frame || e.source!==frame.contentWindow || e.origin!==location.origin)return;
+    if(!frame || location.origin==='null' || e.source!==frame.contentWindow || e.origin!==location.origin)return;
     if(typeof e.data?.skyPaused==='boolean'){
       window.dispatchEvent(new CustomEvent('sky-pause-sync',{detail:e.data.skyPaused}));
       return

@@ -6,24 +6,43 @@
   // ---------- 1. Wave 3 59-Case Interactive Benchmark Matrix ----------
   const grid = $('#grid');
   const cellDetail = $('#cell-detail');
-  const categories = [
-    [1, 18, 'Diacritic & Tatweel Stripping', 'Identical on sqlexpr and Spark 4.2 across profiled + adversarial inputs.'],
-    [19, 36, 'Hamza, Alef & Teh-Marbuta Unification', 'Identical on sqlexpr and Spark 4.2 (0 mismatches across 2,068 holdout inputs).'],
-    [37, 48, 'Digit Normalization & Whitespace Hygiene', 'Identical on sqlexpr and Spark 4.2 under strict AST allowlist.'],
-    [49, 58, 'Chained Multi-Stage Arabic Pipelines', 'Identical on sqlexpr and Spark 4.2; Catalyst eliminates Python-JVM overhead.'],
+  // Verified Wave 3 single-column text-domain UDFs (outputs/wave3_gate_coverage.json):
+  // [udf_id, newly_accepted_in_wave3 (0|1), defined_input_cases]
+  const wave3Cases = [
+    ['udf_01_strip_lower', 0, 20], ['udf_021_remove_all_english', 0, 20], ['udf_022_remove_digits', 0, 20],
+    ['udf_023_remove_english_chars', 0, 20], ['udf_024_remove_repeated_chars', 0, 20], ['udf_025_remove_diacritics', 1, 19],
+    ['udf_027_remove_links', 1, 19], ['udf_028_remove_extra_spaces', 1, 19], ['udf_02_tashkeel_hamza', 0, 20],
+    ['udf_030_normalize_alef', 0, 20], ['udf_031_normalize_teh_marbuta', 0, 20], ['udf_032_normalize_alef_maqsura', 0, 20],
+    ['udf_033_remove_tatweel', 0, 20], ['udf_034_digits_to_western', 0, 20], ['udf_035_digits_to_arabic', 0, 20],
+    ['udf_037_clean_basic', 0, 20], ['udf_038_remove_urls', 0, 20], ['udf_039_normalize_whitespace', 0, 20],
+    ['udf_03_elif_chain', 0, 20], ['udf_048_remove_html', 0, 20], ['udf_049_keep_arabic', 0, 20],
+    ['udf_04_membership', 0, 20], ['udf_050_remove_emoji', 0, 20], ['udf_052_definite_article', 0, 20],
+    ['udf_053_remove_single_chars', 0, 20], ['udf_055_truncate', 0, 20], ['udf_057_normalize_quotes', 0, 20],
+    ['udf_05_slice_strip', 0, 20], ['udf_062_remove_invisible', 0, 20], ['udf_063_normalize_comma', 0, 20],
+    ['udf_064_remove_brackets', 0, 20], ['udf_066_is_blank', 1, 20], ['udf_067_remove_hashtags', 0, 20],
+    ['udf_068_spaces_to_underscores', 0, 20], ['udf_069_extract_year', 0, 20], ['udf_070_remove_control', 0, 20],
+    ['udf_071_capitalize_first', 0, 20], ['udf_077_boundary_chained_cmp', 1, 19], ['udf_079_normalize_exclamation', 0, 20],
+    ['udf_081_flatten_newlines', 0, 20], ['udf_083_is_question', 0, 20], ['udf_084_remove_asterisks', 0, 20],
+    ['udf_087_normalize_ellipsis', 0, 20], ['udf_090_boundary_plain_def', 0, 19], ['udf_092_boundary_annotations', 0, 19],
+    ['udf_093_remove_currency', 0, 20], ['udf_095_remove_percent', 0, 20], ['udf_097_remove_placeholders', 0, 20],
+    ['udf_098_normalize_semicolon', 0, 20], ['udf_099_collapse_punctuation', 0, 20], ['udf_10_to_lower_none_guard', 0, 20],
+    ['udf_12_clean_name', 0, 20], ['udf_13_upper_case', 0, 20], ['udf_15_normalize_city', 0, 20],
+    ['udf_16_normalize_diacritics', 0, 20], ['udf_17_trim_sides', 0, 20], ['udf_18_normalize_punctuation', 0, 20],
+    ['udf_19_unify_hamza', 0, 20], ['udf_091_boundary_fstring', 1, 20]
   ];
 
   function describeCase(n) {
+    const [udfId, isWave3New, nInputs] = wave3Cases[n - 1] || wave3Cases[0];
     if (n === 59) {
       return {
-        head: 'Case #59 · udf_091_boundary_fstring',
-        body: 'Divergence caught — Python coerces None to "[None]"; Spark SQL propagates NULL.'
+        head: `Case #59 · ${udfId}`,
+        body: `Divergence caught (Wave 3 new, ${nInputs} probe inputs) — Python coerces None to "[None]"; Spark SQL propagates NULL.`
       };
     }
-    const found = categories.find(([a, b]) => n >= a && n <= b) || categories[0];
+    const cohort = isWave3New ? 'Wave 3 expanded grammar' : 'Pre-Wave-3 baseline grammar';
     return {
-      head: `Case #${String(n).padStart(2, '0')} · ${found[2]}`,
-      body: `Verified match — ${found[3]}`
+      head: `Case #${String(n).padStart(2, '0')} · ${udfId}`,
+      body: `Verified match (${cohort}) — identical on Python sqlexpr and live Spark 4.2 across ${nInputs} probe inputs.`
     };
   }
 
@@ -60,18 +79,33 @@
   const tabBtns = $$('[role="tab"][data-tab]');
   const tabPanels = $$('[role="tabpanel"]');
 
-  function selectTab(name) {
+  function selectTab(name, focusTab = false) {
     tabBtns.forEach(btn => {
       const on = btn.dataset.tab === name;
       btn.setAttribute('aria-selected', String(on));
+      btn.tabIndex = on ? 0 : -1;
+      if (on && focusTab && typeof btn.focus === 'function') btn.focus();
     });
     tabPanels.forEach(panel => {
       panel.hidden = panel.id !== `panel-${name}`;
     });
   }
 
-  tabBtns.forEach(btn => {
+  tabBtns.forEach((btn, idx) => {
+    btn.tabIndex = idx === 0 ? 0 : -1;
     btn.onclick = () => selectTab(btn.dataset.tab);
+    btn.onkeydown = e => {
+      if (!tabBtns.length) return;
+      let next = -1;
+      if (e.key === 'ArrowRight') next = (idx + 1) % tabBtns.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabBtns.length) % tabBtns.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabBtns.length - 1;
+      if (next >= 0) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        selectTab(tabBtns[next].dataset.tab, true);
+      }
+    };
   });
 
   // ---------- 3. Tab 1: SparkWeave Arabic 3VL Compiler Lab ----------
@@ -317,6 +351,10 @@
 
   function openPalette() {
     if (!palette) return;
+    if (palette.open) {
+      closePalette();
+      return;
+    }
     if (cmdInput) cmdInput.value = '';
     cmdLinks.forEach(a => { a.parentElement.hidden = false; });
     if (typeof palette.showModal === 'function') palette.showModal();
@@ -325,7 +363,7 @@
   }
 
   function closePalette() {
-    if (!palette) return;
+    if (!palette || !palette.open) return;
     if (typeof palette.close === 'function') palette.close();
     else palette.removeAttribute('open');
   }
@@ -345,11 +383,40 @@
         a.parentElement.hidden = q !== '' && !a.textContent.toLowerCase().includes(q);
       });
     };
+    cmdInput.onkeydown = e => {
+      const visibleLinks = cmdLinks.filter(a => !a.parentElement.hidden);
+      if (!visibleLinks.length) return;
+      if (e.key === 'ArrowDown') {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof visibleLinks[0].focus === 'function') visibleLinks[0].focus();
+      } else if (e.key === 'Enter') {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof visibleLinks[0].click === 'function') visibleLinks[0].click();
+        else if (typeof visibleLinks[0].onclick === 'function') visibleLinks[0].onclick();
+      }
+    };
   }
   cmdLinks.forEach(a => {
     a.onclick = () => {
       if (a.dataset.openTab) selectTab(a.dataset.openTab);
       closePalette();
+    };
+    a.onkeydown = e => {
+      const visibleLinks = cmdLinks.filter(link => !link.parentElement.hidden);
+      const pos = visibleLinks.indexOf(a);
+      if (pos < 0) return;
+      if (e.key === 'ArrowDown') {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        const next = visibleLinks[(pos + 1) % visibleLinks.length];
+        if (typeof next.focus === 'function') next.focus();
+      } else if (e.key === 'ArrowUp') {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (pos === 0 && cmdInput && typeof cmdInput.focus === 'function') cmdInput.focus();
+        else {
+          const prev = visibleLinks[(pos - 1 + visibleLinks.length) % visibleLinks.length];
+          if (typeof prev.focus === 'function') prev.focus();
+        }
+      }
     };
   });
   if (typeof document.addEventListener === 'function') {
@@ -357,7 +424,7 @@
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         openPalette();
-      } else if (e.key === 'Escape') {
+      } else if (e.key === 'Escape' && palette?.open) {
         closePalette();
       }
     });
