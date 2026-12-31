@@ -9,6 +9,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet"  href="style.css">
+  <script defer src="library.js"></script>
   <script defer src="main.js"></script>
 </head>
 <body>
@@ -45,7 +46,7 @@
         </div>
         <dl class="hero-metrics" aria-label="Selected verified highlights">
           <div>
-            <dt>SparkWeave tests</dt>
+            <dt>Tests collected</dt>
             <dd>1,546</dd>
           </div>
           <div>
@@ -53,12 +54,12 @@
             <dd>58 / 59</dd>
           </div>
           <div>
-            <dt>End-to-end systems</dt>
-            <dd>8+</dd>
+            <dt>Guided projects</dt>
+            <dd>18</dd>
           </div>
           <div>
-            <dt>DataCamp credentials</dt>
-            <dd>6</dd>
+            <dt>Certifications</dt>
+            <dd>3</dd>
           </div>
         </dl>
       </div>
@@ -177,11 +178,12 @@
           <p class="section-index">03 · Engineering gallery</p>
           <h2>Selected systems &amp; builds</h2>
         </div>
-        <p class="section-intro">End-to-end engineering across IoT 3D digital twins, Arabic legal retrieval, formal ontologies, full-stack web platforms, and desktop software. Expand any dossier for architecture and verification notes.</p>
+        <p class="section-intro">End-to-end engineering across IoT 3D digital twins, Arabic legal retrieval, formal ontologies, full-stack web platforms, and desktop software. Expand a project to see how it works.</p>
       </div>
 
       <div class="gallery">
         <article class="project-card">
+          <img class="blueprint" src="assets/system-0.svg" loading="lazy" alt="">
           <div class="card-head">
             <span class="tag">IoT · 3D Twin · Security</span>
             <span class="status">Capstone · Pre-defense</span>
@@ -209,6 +211,7 @@
         </article>
 
         <article class="project-card">
+          <img class="blueprint" src="assets/system-1.svg" loading="lazy" alt="">
           <div class="card-head">
             <span class="tag">Arabic NLP · Hybrid RAG</span>
             <span class="status">Team · 5 Neural Models</span>
@@ -236,6 +239,7 @@
         </article>
 
         <article class="project-card">
+          <img class="blueprint" src="assets/system-2.svg" loading="lazy" alt="">
           <div class="card-head">
             <span class="tag">3D Web · Full-Stack</span>
             <span class="status">Bilingual RTL / EN</span>
@@ -262,6 +266,7 @@
         </article>
 
         <article class="project-card">
+          <img class="blueprint" src="assets/system-3.svg" loading="lazy" alt="">
           <div class="card-head">
             <span class="tag">Semantic Web · Knowledge Graph</span>
             <span class="status">HermiT · 0 Violations</span>
@@ -288,6 +293,7 @@
         </article>
 
         <article class="project-card">
+          <img class="blueprint" src="assets/system-4.svg" loading="lazy" alt="">
           <div class="card-head">
             <span class="tag">Full-Stack · Software</span>
             <span class="status">End-to-End Platform</span>
@@ -312,6 +318,7 @@
         </article>
 
         <article class="project-card">
+          <img class="blueprint" src="assets/system-5.svg" loading="lazy" alt="">
           <div class="card-head">
             <span class="tag">Desktop OOP · Software</span>
             <span class="status">COM 210 · Complete</span>
@@ -453,36 +460,64 @@
           </dl>
         </article>
 
-        <article class="panel cert-panel">
-          <p class="panel-label">Six verified credentials · DataCamp</p>
-          <h3>Certifications</h3>
-          <ol class="cert-list">
-            <li>
-              <span class="cert-name">Intermediate Deep Learning with PyTorch</span>
-              <span class="cert-meta">DataCamp · May 2026</span>
-            </li>
-            <li>
-              <span class="cert-name">Introduction to Deep Learning with PyTorch</span>
-              <span class="cert-meta">DataCamp · May 2026</span>
-            </li>
-            <li>
-              <span class="cert-name">Image Processing in Python (12 hrs)</span>
-              <span class="cert-meta">DataCamp · May 2026</span>
-            </li>
-            <li>
-              <span class="cert-name">Understanding Data Science</span>
-              <span class="cert-meta">DataCamp · May 2026</span>
-            </li>
-            <li>
-              <span class="cert-name">Generative AI for Business</span>
-              <span class="cert-meta">DataCamp · May 2026</span>
-            </li>
-            <li>
-              <span class="cert-name">Understanding Artificial Intelligence</span>
-              <span class="cert-meta">DataCamp · May 2026</span>
-            </li>
-          </ol>
-        </article>
+        <article class="panel cert-panel"><p class="panel-label">DataCamp · December 2026</p>
+<h3>Professional certifications</h3><ul class="seals"><li><img class="ai-seal" src="assets/ai.png" alt="" loading="lazy"><div><strong>AI Engineer for Data Scientists Associate</strong><small>DataCamp · December 15, 2026</small></div></li>
+<li><img src="assets/data.png" alt="" loading="lazy"><div><strong>Associate Data Engineer</strong><small>DataCamp · December 15, 2026</small></div></li>
+<li><span class="py-mark" aria-hidden="true">&lt;/&gt;</span><div><strong>Python Developer Associate</strong><small>DataCamp · December 20, 2026</small></div></li>
+</ul></article>
+      </div>
+      <div id="learning" class="panel library">
+        <p class="panel-label">DataCamp / Learning archive</p>
+        <h3>From coursework to practice</h3>
+        <p>Explore 2 tracks, 18 guided projects and 20 courses. Tracks can include courses listed separately.</p>
+        <div id="tools" hidden>
+          <label for="find">Search by title</label>
+          <input type="search" id="find" placeholder="Try PyTorch, visualization or Keras" autocomplete="off">
+          <select aria-label="Activity type" id="kind"><option value="">All types</option><option>Track</option><option>Project</option><option>Course</option></select>
+          <output id="total" aria-live="polite"></output>
+        </div>
+        <ol id="records">
+<li data-kind="Track"><small>Track</small>Deep Learning in Python</li>
+<li data-kind="Track"><small>Track</small>Image Processing in Python</li>
+<li data-kind="Project"><small>Project</small>Analyzing Crime in Los Angeles</li>
+<li data-kind="Project"><small>Project</small>Analyzing Students&#x27; Mental Health</li>
+<li data-kind="Project"><small>Project</small>Building an E-Commerce Clothing Classifier Model</li>
+<li data-kind="Project"><small>Project</small>Building an E-Commerce Clothing Classifier Model with Keras</li>
+<li data-kind="Project"><small>Project</small>Classifying X-Ray Images using PyTorch</li>
+<li data-kind="Project"><small>Project</small>Customer Analytics: Preparing Data for Modeling</li>
+<li data-kind="Project"><small>Project</small>Detecting Cybersecurity Threats using Deep Learning</li>
+<li data-kind="Project"><small>Project</small>Developing Multi-Input Models For OCR</li>
+<li data-kind="Project"><small>Project</small>Exploring Airbnb Market Trends</li>
+<li data-kind="Project"><small>Project</small>Exploring NYC Public School Test Result Scores</li>
+<li data-kind="Project"><small>Project</small>Hypothesis Testing with Men&#x27;s and Women&#x27;s Soccer Matches</li>
+<li data-kind="Project"><small>Project</small>Image Processing for Object Detection Models</li>
+<li data-kind="Project"><small>Project</small>Investigating Netflix Movies</li>
+<li data-kind="Project"><small>Project</small>Modeling Car Insurance Claim Outcomes</li>
+<li data-kind="Project"><small>Project</small>Predicting Traffic Volume with PyTorch</li>
+<li data-kind="Project"><small>Project</small>Service Desk Ticket Classification with Deep Learning</li>
+<li data-kind="Project"><small>Project</small>Taxi Route Optimization with Reinforcement Learning</li>
+<li data-kind="Project"><small>Project</small>Visualizing the History of Nobel Prize Winners</li>
+<li data-kind="Course"><small>Course</small>AI Ethics</li>
+<li data-kind="Course"><small>Course</small>Biomedical Image Analysis in Python</li>
+<li data-kind="Course"><small>Course</small>Data Storytelling Case Study: College Majors</li>
+<li data-kind="Course"><small>Course</small>Deep Learning for Images with PyTorch</li>
+<li data-kind="Course"><small>Course</small>Deep Learning for Text with PyTorch</li>
+<li data-kind="Course"><small>Course</small>Generate a Study Guide</li>
+<li data-kind="Course"><small>Course</small>Generative AI for Business</li>
+<li data-kind="Course"><small>Course</small>Image Modeling with Keras</li>
+<li data-kind="Course"><small>Course</small>Image Processing in Python</li>
+<li data-kind="Course"><small>Course</small>Intermediate Deep Learning with PyTorch</li>
+<li data-kind="Course"><small>Course</small>Introduction to AI Agents</li>
+<li data-kind="Course"><small>Course</small>Introduction to Deep Learning with PyTorch</li>
+<li data-kind="Course"><small>Course</small>Introduction to Statistics</li>
+<li data-kind="Course"><small>Course</small>Reinforcement Learning with Gymnasium in Python</li>
+<li data-kind="Course"><small>Course</small>Transformer Models with PyTorch</li>
+<li data-kind="Course"><small>Course</small>Understanding Artificial Intelligence</li>
+<li data-kind="Course"><small>Course</small>Understanding Data Science</li>
+<li data-kind="Course"><small>Course</small>Understanding Data Visualization</li>
+<li data-kind="Course"><small>Course</small>Understanding Machine Learning</li>
+<li data-kind="Course"><small>Course</small>Understanding Prompt Engineering</li>
+</ol><button id="expand" type="button" hidden aria-controls="records">Show all entries</button>
       </div>
     </section>
   </main>
