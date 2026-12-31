@@ -1,35 +1,503 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ziad Khaled — AI Researcher · Veriales Research</title>
-<meta name="description" content="Ziad Khaled studies program verification and interpretable machine learning. Explore a Spark SQL benchmark and a missing-value counterexample.">
-<link rel="stylesheet" href="style.css"><script defer src="main.js"></script>
-</head><body>
-<a class="skip" href="#work">Skip to research</a>
-<header><a class="brand" href="#top"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M2 6h24L8 28h24M4 17h26" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ziad Khaled</a>
-<nav><a href="#work">Research</a><a href="#lab">Experiment</a><a href="https://github.com/ziad-khaled-ai">GitHub ↗</a></nav></header>
-<main id="top">
-<section class="hero"><div><small>Founder &amp; AI Researcher</small>
-<h1>Ziad<br>Khaled<span>.</span></h1>
-<p>I study how to check the code AI systems generate and explain the decisions models make.</p>
-<a class="button" href="#work">Explore research <b>↓</b></a>
-</div>
-<figure><canvas aria-hidden="true" width="960" height="960"></canvas><figcaption>01 / Torus knot · (2, 3) <button id="motion" hidden>Pause rotation</button></figcaption></figure></section>
-<div class="affiliation"><a href="https://github.com/veriales-research">Veriales Research ↗</a><span>Neuro-symbolic AI &nbsp; / &nbsp; Compiler verification &nbsp; / &nbsp; Reinforcement learning</span></div>
-<section id="work"><small>01 / Selected research</small>
-<h2>When does a rewrite<br>change the answer?</h2>
-<div class="split"><article><h3>SparkWeave-Arabic</h3>
-<p>Python functions can make Arabic text processing expensive in Spark. I study when a compiler can replace them with native SQL expressions while preserving their behavior.</p>
-<p>In a single-column text benchmark, the strict compiler matched Python in 58 of 59 cases on Spark 4.2. The exception came from converting a missing value to text.</p>
-<a href="#lab">Try the counterexample ↓</a></article>
-<aside><small>Wave 3 / Spark 4.2</small><strong>58 <i>/ 59</i></strong><div id="grid" aria-hidden="true"></div><p>58 matches · <em>1 divergence</em></p><div>Each square represents one case, grouped by outcome. Results apply to this test set only.</div></aside></div></section>
-<section id="lab"><small>02 / Interactive experiment</small><h2>What counts as text?</h2>
-<p>A Python f-string can turn a missing value into the literal string “None”. SQL concatenation can propagate NULL instead. Choose an input to compare the two rules.</p>
-<div class="lab"><div class="options" role="group" aria-label="Input value"><button aria-pressed="true" data-value="missing">Missing value</button><button aria-pressed="false" data-value="arabic">Arabic text</button><button aria-pressed="false" data-value="empty">Empty string</button></div>
-<div class="split"><div><small>Python</small><pre>f"[{x}]"</pre><output id="py">"[None]"</output></div><div><small>Spark SQL</small><pre>concat('[', x, ']')</pre><output id="sql">NULL</output></div></div>
-<p id="result" aria-live="polite">Different results. One output is a string. The other is missing.</p></div>
-<p class="note">Illustration in JavaScript using synthetic inputs. This shows the conversion rule in isolation. The original benchmark ran on Spark.</p></section>
-<section><small>03 / Explainable machine learning</small><h2>Which features matter,<br>and for which errors?</h2>
-<div class="split"><article><h3>TreeSHAP in cooperative RL</h3><p>Our team studied imbalanced tabular data with two agents. One selects features, the other adapts training data. I built TreeSHAP diagnostics for both agents.</p></article>
-<article><h3>Two views of the model</h3><p>Global importance guides feature selection. Local explanations focus on misclassified validation examples to guide augmentation. These signals describe the model’s behavior without establishing causality.</p></article></div></section>
-</main><footer><div><small>Research profiles</small><h3>Ziad Khaled</h3></div><a href="https://github.com/ziad-khaled-ai">GitHub ↗</a><a href="https://github.com/veriales-research">Veriales Research ↗</a><a href="#top">Back to top ↑</a></footer></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ziad Khaled — AI Researcher &amp; Systems Engineer</title>
+  <meta name="description" content="Ziad Khaled studies compiler verification, explainable machine learning, Arabic NLP, knowledge graphs, and 3D digital twin systems.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet"  href="style.css">
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true">
+          <path d="M2 6h24L8 28h24M4 17h26" fill="none" stroke="currentColor" stroke-width="3"/>
+        </svg>
+        <span>Ziad Khaled</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#work">Research</a>
+        <a href="#lab">Experiment</a>
+        <a href="#projects">Projects</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#credentials">Credentials</a>
+        <a class="nav-ext" href="https://github.com/ziad-khaled-ai">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="kicker">Founder &amp; AI Researcher · Veriales Research</p>
+        <h1>Ziad<br>Khaled<span class="dot">.</span></h1>
+        <p class="lead">I build data pipelines and 3D digital twins. My research explores how to verify generated code and explain model decisions.</p>
+        <div class="hero-actions">
+          <a class="button" href="#work">Explore research <span aria-hidden="true">↓</span></a>
+          <a class="button-ghost" href="#projects">Engineering gallery</a>
+        </div>
+        <dl class="hero-metrics" aria-label="Selected verified highlights">
+          <div>
+            <dt>SparkWeave tests</dt>
+            <dd>1,546</dd>
+          </div>
+          <div>
+            <dt>Wave 3 match</dt>
+            <dd>58 / 59</dd>
+          </div>
+          <div>
+            <dt>End-to-end systems</dt>
+            <dd>8+</dd>
+          </div>
+          <div>
+            <dt>DataCamp credentials</dt>
+            <dd>6</dd>
+          </div>
+        </dl>
+      </div>
+      <figure class="hero-visual">
+        <canvas aria-hidden="true" width="960" height="960"></canvas>
+        <figcaption>
+          <span>Torus knot · (2, 3)</span>
+          <button id="motion" type="button" hidden>Pause rotation</button>
+        </figcaption>
+      </figure>
+    </section>
+
+    <div class="affiliation">
+      <a href="https://github.com/veriales-research">Veriales Research ↗</a>
+      <span>Compiler verification · Neuro-symbolic AI · Explainable MARL · Arabic NLP &amp; Digital Twins</span>
+    </div>
+
+    <section id="work" class="section">
+      <p class="section-index">01 · Selected research</p>
+      <h2>When does a rewrite<br>change the answer?</h2>
+
+      <div class="split research-split">
+        <article class="prose">
+          <div class="card-head">
+            <span class="tag">Big Data &amp; Compilers</span>
+            <span class="status">Private research</span>
+          </div>
+          <h3>SparkWeave-Arabic</h3>
+          <p>Python functions make Arabic text normalization expensive in Apache Spark. I study when a compiler can replace them with native Catalyst SQL expressions while preserving exact behavior.</p>
+          <p>In a single-column text benchmark on Spark 4.2, the strict grammar compiler matched Python in 58 of 59 cases. The lone exception came from turning a missing value into text.</p>
+
+          <details class="dossier">
+            <summary>Verification pipeline &amp; benchmark evidence</summary>
+            <div class="dossier-body">
+              <p>Built around an AST static safety gate, deterministic grammar + LLM synthesis, counterexample-guided repair (CEGIS), a Z3 SMT equivalence oracle, and calibrated mutation auditing.</p>
+              <dl class="spec-grid">
+                <div><dt>Corpus</dt><dd>94 Arabic UDFs across 6 epochs (0/94 few-shot overlap)</dd></div>
+                <div><dt>Grammar coverage</dt><dd>53/53 pre-Wave-3; 58/59 on Wave 3 Spark 4.2</dd></div>
+                <div><dt>Mutation audit</dt><dd>158/158 resolved (121 killed, 37 equivalent under stated assumptions)</dd></div>
+                <div><dt>Runtime &amp; suite</dt><dd>Single-node, 10K rows: up to 20.4× SQL vs Python speedup; 1,546 pytest tests &amp; 765-entry SHA-256 manifest</dd></div>
+              </dl>
+            </div>
+          </details>
+
+          <a class="inline-link" href="#lab">Try the missing-value counterexample ↓</a>
+        </article>
+
+        <aside class="panel benchmark-panel">
+          <p class="panel-label">Wave 3 · Spark 4.2</p>
+          <strong class="metric-big">58 <i>/ 59</i></strong>
+          <div id="grid" aria-hidden="true"></div>
+          <p class="panel-summary">58 matches · <em>1 divergence</em></p>
+          <p class="panel-caption">Each square represents one benchmark case, grouped by outcome. Results apply to this evaluated test set only.</p>
+        </aside>
+      </div>
+
+      <div class="research-secondary">
+        <div class="split">
+          <article class="prose">
+            <div class="card-head">
+              <span class="tag">Explainable AI &amp; MARL</span>
+              <span class="status">15 / 15 pytest passing</span>
+            </div>
+            <h3>Dual-Role TreeSHAP in cooperative RL</h3>
+            <p>Our team studied extreme class imbalance on tabular data with two cooperative agents: one selects features, the other adapts minority-class training data. As XAI integration lead, I wired online TreeSHAP diagnostics directly into the environment loop.</p>
+          </article>
+          <article class="prose">
+            <h3 class="subhead-offset">Two views of model behavior</h3>
+            <p>Global importance guides feature selection (<code>π_FS</code>), while signed local explanations focus on misclassified validation examples to guide adaptive augmentation (<code>π_DA</code>). These diagnostics explain model behavior without claiming causality.</p>
+            <details class="dossier">
+              <summary>Online architecture &amp; imbalance benchmarks</summary>
+              <div class="dossier-body">
+                <ul>
+                  <li>Implemented subspace-to-full-space alignment (<code>online.py</code>, <code>alignment.py</code>, <code>bridges.py</code>, <code>offline.py</code>) inside <code>JointFSDAEnv</code> (PettingZoo ParallelEnv) with LightGBM and XGBoost.</li>
+                  <li>Paired with Agent 2 (<code>π_DA</code>): minority K-Means sub-cluster diagnostics, invalid-action masking across 49 actions, and SMOTE / ADASYN / noise synthesis with explicit fallback tracking.</li>
+                  <li>Evaluated across Credit Card Fraud (577.9:1), UCI Diabetes, and NSL-KDD Intrusion Detection (647.5:1), backed by 4 UML 2.5 diagrams and 15/15 passing rollout tests.</li>
+                </ul>
+              </div>
+            </details>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab" class="section">
+      <p class="section-index">02 · Interactive experiment</p>
+      <h2>What counts as text?</h2>
+      <p class="section-intro">A Python f-string turns a missing value into the literal string “None”. Spark SQL concatenation propagates <code>NULL</code> instead. Pick an input to compare both rules.</p>
+
+      <div class="lab">
+        <div class="options" role="group" aria-label="Input value">
+          <button type="button" aria-pressed="true" data-value="missing">Missing value</button>
+          <button type="button" aria-pressed="false" data-value="arabic">Arabic text</button>
+          <button type="button" aria-pressed="false" data-value="empty">Empty string</button>
+        </div>
+        <div class="split lab-compare">
+          <div class="code-pane">
+            <span class="pane-label">Python</span>
+            <pre>f"[{x}]"</pre>
+            <output id="py">"[None]"</output>
+          </div>
+          <div class="code-pane">
+            <span class="pane-label">Spark SQL</span>
+            <pre>concat('[', x, ']')</pre>
+            <output id="sql">NULL</output>
+          </div>
+        </div>
+        <p id="result" aria-live="polite">Different results. One output is a string. The other is missing.</p>
+      </div>
+      <p class="note">Illustration in JavaScript using synthetic inputs. This isolates the conversion rule; the original benchmark ran on Apache Spark 4.2.</p>
+    </section>
+
+    <section id="projects" class="section">
+      <div class="section-head">
+        <div>
+          <p class="section-index">03 · Engineering gallery</p>
+          <h2>Selected systems &amp; builds</h2>
+        </div>
+        <p class="section-intro">End-to-end engineering across IoT 3D digital twins, Arabic legal retrieval, formal ontologies, full-stack web platforms, and desktop software. Expand any dossier for architecture and verification notes.</p>
+      </div>
+
+      <div class="gallery">
+        <article class="project-card">
+          <div class="card-head">
+            <span class="tag">IoT · 3D Twin · Security</span>
+            <span class="status">Capstone · Pre-defense</span>
+          </div>
+          <h3>Smart Anti-Proxy Classroom &amp; Digital Twin</h3>
+          <p>Cross-track 7-student graduation prototype combining two-factor attendance verification, fail-secure offline recovery, explainable student risk analytics, and a browser-native Three.js classroom twin.</p>
+          <ul class="stack" aria-label="Technologies">
+            <li>Flask &amp; Socket.IO</li>
+            <li>React &amp; Three.js</li>
+            <li>MySQL 8 (3NF)</li>
+            <li>ONNX</li>
+            <li>ESP32 FreeRTOS</li>
+            <li>SHAP &amp; PySpark</li>
+          </ul>
+          <details class="dossier">
+            <summary>Architecture &amp; acceptance scope</summary>
+            <div class="dossier-body">
+              <ul>
+                <li><strong>Anti-proxy &amp; security:</strong> RFID + face verification with passive/blink ONNX anti-spoofing, LittleFS offline sync, AES-256-GCM encryption, and HMAC-SHA256 nonce-signed payloads.</li>
+                <li><strong>Data &amp; analytics:</strong> 18-table 3NF MySQL schema, 5-feature SHAP early at-risk advisor alerts, Safe NLP policy router, and a PySpark vs Pandas multi-semester benchmark (250k–1M rows, <code>AT-10</code>).</li>
+                <li><strong>Verification:</strong> Automated acceptance suite (<code>AT-01</code>–<code>AT-11</code>) and single-command Codespaces demo environment; hardware integration staged alongside software-tested services.</li>
+              </ul>
+            </div>
+          </details>
+        </article>
+
+        <article class="project-card">
+          <div class="card-head">
+            <span class="tag">Arabic NLP · Hybrid RAG</span>
+            <span class="status">Team · 5 Neural Models</span>
+          </div>
+          <h3>MIZAN — Egyptian Arabic Legal Assistant</h3>
+          <p>Multi-stage Arabic legal question-answering system routing queries across seven legal domains, fusing dense and lexical retrieval, and refusing answers when statutory evidence falls short.</p>
+          <ul class="stack" aria-label="Technologies">
+            <li>PyTorch</li>
+            <li>AraBERT</li>
+            <li>BiLSTM</li>
+            <li>FAISS &amp; BM25</li>
+            <li>BGE-M3</li>
+            <li>SILMA-9B (4-bit)</li>
+          </ul>
+          <details class="dossier">
+            <summary>Pipeline stages &amp; anti-hallucination gate</summary>
+            <div class="dossier-body">
+              <ul>
+                <li><strong>Classify &amp; route:</strong> Arabic text normalization feeds a Focal-Loss AraBERT 7-domain classifier (~0.91 accuracy) and a BiLSTM complexity router selecting 4 vs 10 context chunks.</li>
+                <li><strong>Hybrid retrieval:</strong> Qwen3-Embedding-0.6B FAISS vectors fused with BM25 lexical search via Reciprocal Rank Fusion over ~12,000 Egyptian statute chunks.</li>
+                <li><strong>Controlled refusal:</strong> BGE-M3 cross-encoder reranks candidates against a <code>0.24</code> confidence threshold before 4-bit NF4 SILMA-9B generates grounded answers or issues a safe refusal.</li>
+              </ul>
+            </div>
+          </details>
+        </article>
+
+        <article class="project-card">
+          <div class="card-head">
+            <span class="tag">3D Web · Full-Stack</span>
+            <span class="status">Bilingual RTL / EN</span>
+          </div>
+          <h3>BYD EV Service Center — 3D Dashboard</h3>
+          <p>Bilingual Arabic RTL and English electric-vehicle service platform built around an interactive procedural 3D sedan, live booking lookup, and an authenticated workshop administration portal.</p>
+          <ul class="stack" aria-label="Technologies">
+            <li>React</li>
+            <li>Three.js / R3F</li>
+            <li>Express</li>
+            <li>SQLite</li>
+            <li>JWT &amp; bcrypt</li>
+          </ul>
+          <details class="dossier">
+            <summary>Interface &amp; backend capabilities</summary>
+            <div class="dossier-body">
+              <ul>
+                <li><strong>3D interactive vehicle:</strong> Procedural Three.js / React Three Fiber electric sedan embedded directly into the service experience with responsive RTL and English layouts.</li>
+                <li><strong>Service workflow:</strong> Customer phone-number booking lookup paired with status tracking and service history views.</li>
+                <li><strong>Admin API:</strong> Express and SQLite REST backend protected with JWT authentication and bcrypt password hashing for workshop operations.</li>
+              </ul>
+            </div>
+          </details>
+        </article>
+
+        <article class="project-card">
+          <div class="card-head">
+            <span class="tag">Semantic Web · Knowledge Graph</span>
+            <span class="status">HermiT · 0 Violations</span>
+          </div>
+          <h3>Music Streaming Service Ontology</h3>
+          <p>Formal W3C OWL 2 DL domain ontology for music streaming ecosystems, checked for consistency under automated HermiT reasoning with SPARQL 1.1 queries and an interactive VOWL explorer.</p>
+          <ul class="stack" aria-label="Technologies">
+            <li>OWL 2 DL</li>
+            <li>Protégé</li>
+            <li>HermiT Reasoner</li>
+            <li>SPARQL 1.1</li>
+            <li>RDFLib &amp; VOWL 2</li>
+          </ul>
+          <details class="dossier">
+            <summary>Ontology metrics &amp; verification suite</summary>
+            <div class="dossier-body">
+              <ul>
+                <li><strong>Formal schema (DSC404):</strong> 21 classes including 5 defined classes (<code>≡</code>), 14 object properties with 3 inverse pairs and a property chain, 17 data properties, and 61 typed individuals.</li>
+                <li><strong>Automated checks:</strong> Zero W3C OWL 2 DL profile violations verified via HermiT Java reasoner, 10 Description Logic queries, and 4 SPARQL 1.1 queries.</li>
+                <li><strong>Visualization:</strong> Exported 300-DPI VOWL 2 graph diagram paired with an interactive browser-based ontology explorer.</li>
+              </ul>
+            </div>
+          </details>
+        </article>
+
+        <article class="project-card">
+          <div class="card-head">
+            <span class="tag">Full-Stack · Software</span>
+            <span class="status">End-to-End Platform</span>
+          </div>
+          <h3>ERP Equipment Management Platform</h3>
+          <p>Full-stack enterprise resource planning application managing equipment inventory, operational lifecycle tracking, and structured service workflows across typed web and API layers.</p>
+          <ul class="stack" aria-label="Technologies">
+            <li>TypeScript</li>
+            <li>Python</li>
+            <li>REST API</li>
+            <li>Relational SQL</li>
+          </ul>
+          <details class="dossier">
+            <summary>System design &amp; engineering scope</summary>
+            <div class="dossier-body">
+              <ul>
+                <li><strong>Typed client &amp; API boundary:</strong> Clean contract separation between a TypeScript frontend interface and a Python backend service layer.</li>
+                <li><strong>Lifecycle workflows:</strong> Tracks asset registration, assignment, maintenance state, and operational status transitions with structured relational storage.</li>
+              </ul>
+            </div>
+          </details>
+        </article>
+
+        <article class="project-card">
+          <div class="card-head">
+            <span class="tag">Desktop OOP · Software</span>
+            <span class="status">COM 210 · Complete</span>
+          </div>
+          <h3>Bug Tracking System (Java Swing)</h3>
+          <p>Multi-role desktop issue-tracking application built with clean object-oriented Java architecture, supporting distinct workflows for administrators, project managers, developers, and testers.</p>
+          <ul class="stack" aria-label="Technologies">
+            <li>Java</li>
+            <li>Swing GUI</li>
+            <li>OOP Architecture</li>
+            <li>CSV Persistence</li>
+          </ul>
+          <details class="dossier">
+            <summary>Role workflows &amp; reporting features</summary>
+            <div class="dossier-body">
+              <ul>
+                <li><strong>Four-role access model:</strong> Dedicated screens and permissions for Admin, Project Manager, Developer, and Tester roles across issue triage, assignment, and verification.</li>
+                <li><strong>Persistence &amp; reporting:</strong> Structured CSV storage, event-driven email notification logging, and automated developer and tester performance reporting.</li>
+                <li><strong>Related study:</strong> Also authored an interactive spatial technical deck on Model Compression &amp; Edge AI Deployment covering quantization, structured pruning, and distillation.</li>
+              </ul>
+            </div>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section id="capabilities" class="section">
+      <p class="section-index">04 · Technical capabilities</p>
+      <h2>Skills matrix</h2>
+
+      <div class="skills-grid">
+        <div class="skill-group">
+          <h3>Big Data &amp; Verified Compilers</h3>
+          <ul class="tag-list">
+            <li>Apache Spark 4.2</li>
+            <li>PySpark &amp; Catalyst SQL</li>
+            <li>Apache Hadoop</li>
+            <li>PyArrow &amp; Pandas</li>
+            <li>AST Static Analysis</li>
+            <li>BNF Grammar Compilation</li>
+            <li>CEGIS Repair</li>
+            <li>Z3 SMT Verification</li>
+            <li>Mutation Testing</li>
+            <li>ETL &amp; Data Wrangling</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <h3>AI, Explainable ML &amp; RL</h3>
+          <ul class="tag-list">
+            <li>PyTorch</li>
+            <li>TreeSHAP (XAI)</li>
+            <li>Multi-Agent RL (CTDE)</li>
+            <li>PettingZoo</li>
+            <li>LightGBM &amp; XGBoost</li>
+            <li>scikit-learn</li>
+            <li>SMOTE &amp; ADASYN</li>
+            <li>Isolation Forest</li>
+            <li>Model Quantization</li>
+            <li>ONNX &amp; OpenCV</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <h3>Arabic NLP &amp; Retrieval</h3>
+          <ul class="tag-list">
+            <li>Arabic Text Normalization</li>
+            <li>AraBERT &amp; MARBERT</li>
+            <li>BiLSTM Routing</li>
+            <li>Qwen3-Embedding</li>
+            <li>BGE-M3 Reranking</li>
+            <li>SILMA-9B (4-bit NF4)</li>
+            <li>FAISS &amp; BM25 (RRF)</li>
+            <li>Controlled Refusal Gating</li>
+            <li>Safe Intent &amp; Entity NLP</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <h3>Knowledge Graphs, Data &amp; Security</h3>
+          <ul class="tag-list">
+            <li>OWL 2 DL &amp; RDF/XML</li>
+            <li>Protégé &amp; HermiT</li>
+            <li>SPARQL 1.1 &amp; DL Queries</li>
+            <li>VOWL 2</li>
+            <li>MySQL 8.0 (3NF)</li>
+            <li>SQLite &amp; PostgreSQL</li>
+            <li>AES-256-GCM</li>
+            <li>HMAC-SHA256</li>
+            <li>JWT &amp; bcrypt</li>
+          </ul>
+        </div>
+
+        <div class="skill-group skill-group-wide">
+          <h3>Full-Stack, 3D Web, Edge IoT &amp; Tooling</h3>
+          <ul class="tag-list">
+            <li>Python</li>
+            <li>TypeScript &amp; JavaScript</li>
+            <li>Java &amp; C++</li>
+            <li>SQL</li>
+            <li>React &amp; Vite</li>
+            <li>Three.js &amp; R3F</li>
+            <li>Tailwind CSS</li>
+            <li>Flask &amp; FastAPI</li>
+            <li>Node.js &amp; Express</li>
+            <li>Socket.IO &amp; WebSockets</li>
+            <li>ESP32 FreeRTOS</li>
+            <li>Docker &amp; Compose</li>
+            <li>GitHub Actions</li>
+            <li>Pytest &amp; Hypothesis</li>
+            <li>LaTeX</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="credentials" class="section">
+      <p class="section-index">05 · Background</p>
+      <h2>Education &amp; certifications</h2>
+
+      <div class="split credentials-split">
+        <article class="panel edu-panel">
+          <p class="panel-label">2023 – 2027</p>
+          <h3>Helwan National University</h3>
+          <p class="edu-degree">B.Sc. in Data Science · Faculty of Computers &amp; Information Technology</p>
+          <dl class="edu-list">
+            <div>
+              <dt>Senior focus</dt>
+              <dd>Big Data Engineering (Hadoop &amp; Apache Spark), Reinforcement Learning, Knowledgebase Management Systems (DSC404), Data Wrangling &amp; Integration, Information Modeling, Deep Learning, Data Visualization, and Cross-Track Graduation Capstone.</dd>
+            </div>
+            <div>
+              <dt>Core foundations</dt>
+              <dd>Algorithms, Data Structures, Operating Systems, Databases, Computer Networks, Discrete Mathematics, Probability &amp; Statistics, and Object-Oriented Software Engineering (COM 210).</dd>
+            </div>
+            <div>
+              <dt>Spoken languages</dt>
+              <dd>Arabic (Native) · English (Professional)</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="panel cert-panel">
+          <p class="panel-label">Six verified credentials · DataCamp</p>
+          <h3>Certifications</h3>
+          <ol class="cert-list">
+            <li>
+              <span class="cert-name">Intermediate Deep Learning with PyTorch</span>
+              <span class="cert-meta">DataCamp · May 2026</span>
+            </li>
+            <li>
+              <span class="cert-name">Introduction to Deep Learning with PyTorch</span>
+              <span class="cert-meta">DataCamp · May 2026</span>
+            </li>
+            <li>
+              <span class="cert-name">Image Processing in Python (12 hrs)</span>
+              <span class="cert-meta">DataCamp · May 2026</span>
+            </li>
+            <li>
+              <span class="cert-name">Understanding Data Science</span>
+              <span class="cert-meta">DataCamp · May 2026</span>
+            </li>
+            <li>
+              <span class="cert-name">Generative AI for Business</span>
+              <span class="cert-meta">DataCamp · May 2026</span>
+            </li>
+            <li>
+              <span class="cert-name">Understanding Artificial Intelligence</span>
+              <span class="cert-meta">DataCamp · May 2026</span>
+            </li>
+          </ol>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <p class="panel-label">Public profiles</p>
+      <h3>Ziad Khaled</h3>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/ziad-khaled-ai">GitHub ↗</a>
+      <a href="https://github.com/veriales-research">Veriales Research ↗</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+    <a href="https://github.com/ziad-khaled-ai/null-semantics">Python + SQLite example</a>
+  </footer>
+</body>
+</html>

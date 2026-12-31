@@ -14,7 +14,7 @@ for (const btn of document.querySelectorAll('[data-value]')) {
     $('#py').textContent = python;
     $('#sql').textContent = sql;
     $('#result').textContent = python === sql ? 'Match. Both rules preserve the text inside brackets.' : 'Different results. One output is a string. The other is missing.';
-    $('#result').style.color = python === sql ? '#57e7da' : '#ffae83';
+    $('#result').className = python === sql ? 'match' : '';
   };
 }
 for(let n=0;n<59;n++) $('#grid').append(document.createElement('b'));
