@@ -36,6 +36,7 @@ html {
 
 body {
   margin: 0;
+  overflow-x: clip;
   background:
     radial-gradient(circle at 82% 8%, rgba(20, 62, 92, 0.34), transparent 36%),
     var(--bg);
@@ -754,39 +755,6 @@ output {
   color: var(--ink-muted);
 }
 
-.cert-list {
-  list-style: none;
-  padding: 0;
-  margin-top: 16px;
-  border-top: 1px solid var(--line);
-}
-
-.cert-list li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.cert-list li:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.cert-name {
-  font-size: 15px;
-  font-weight: 550;
-  color: var(--ink);
-}
-
-.cert-meta {
-  font-size: 12px;
-  color: var(--ink-dim);
-}
-
 /* Footer */
 .site-footer {
   display: flex;
@@ -824,12 +792,21 @@ output {
   .split,
   .gallery,
   .skills-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-copy,
+  .hero-visual,
+  .prose,
+  .panel,
+  .project-card,
+  .skill-group {
+    min-width: 0;
   }
 
   .hero-visual {
     justify-self: center;
-    max-width: 420px;
+    max-width: min(420px, 100%);
   }
 
   .subhead-offset {
@@ -848,12 +825,16 @@ output {
     gap: 12px;
   }
 
+  nav {
+    gap: 10px 16px;
+  }
+
   .hero-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .spec-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .project-card,
@@ -888,9 +869,7 @@ output {
 .seals,#records{list-style:none;margin:1.4rem 0 0;padding:0}
 .seals li{display:flex;gap:1rem;align-items:center;padding:1.1rem 0;border-top:1px solid var(--line)}
 .seals small{display:block;color:var(--ink-muted);margin-top:.35rem}
-.seals img,.py-mark{width:62px;height:76px;flex:none;object-fit:contain}
-.seals img.ai-seal{object-fit:cover;object-position:97.3% center;width:62px;height:76px;border-radius:9px}
-.py-mark{display:grid;place-items:center;font:700 21px var(--font-mono);color:var(--accent);background:var(--accent-soft);border-radius:12px}
+.seals img{width:62px;height:76px;flex:none;object-fit:contain;border-radius:8px}
 .library{margin-top:1.5rem;scroll-margin-top:6rem}
 #tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:1.5rem}
 #tools input,#tools select,#expand{max-width:100%;min-width:0;padding:.7rem 1rem;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font:inherit;border-radius:8px}
