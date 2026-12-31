@@ -162,3 +162,25 @@ body{isolation:isolate}
 }
 @media(max-width:680px){.city-orbits{inset:50% 0 0}}
 @media(min-width:1051px) and (max-width:1260px){.hero .hero-actions a{font-size:14px;padding:10px 13px;gap:10px}}
+
+/* Keep one scene alive without leaving hidden controls in the focus order. */
+#city-page:not([open]){display:block;visibility:hidden;pointer-events:none;z-index:-10}
+#city-page[open],#city-page[open] iframe,#city-page[open]::backdrop{animation:none}
+#city-page::backdrop{background:#060e16}
+.city-flight{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 51%,#173646,#0a1924 54%,#060e16)}
+.city-flight img{position:absolute;width:min(92vw,105vh);height:auto;left:50%;top:54%;translate:-50% -50%;mix-blend-mode:lighten;mask-image:radial-gradient(ellipse 70% 70%,black 68%,transparent 100%)}
+@media(prefers-reduced-motion:no-preference){
+ #city-page[open],#city-page[open]::backdrop{animation:atlas-arrive .37s ease-out both}
+ #city-page[open].leaving,#city-page[open].leaving::backdrop{animation:atlas-depart .32s ease both}
+ @keyframes atlas-arrive{from{opacity:0}}
+ @keyframes atlas-depart{to{opacity:0}}
+}
+
+.atlas-rescue{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);padding:16px;background:#0b1c23;color:#bafa55}
+
+#projects .city-entry{margin-bottom:0;border-radius:18px 18px 0 0;border-bottom:none}
+.city-stops{display:flex;overflow:auto;scrollbar-width:thin;scrollbar-color:#3b5767 transparent;border:1px solid #32434e;border-radius:0 0 18px 18px;background:#09151f;margin-bottom:clamp(40px,6vw,90px)}
+.city-stops a{display:flex;align-items:center;justify-content:center;gap:9px;padding:19px 13px;white-space:nowrap;font-size:14px;flex:1;color:#e0f0f5;text-decoration:none}
+.city-stops small{font:12px monospace;color:#95cfdf}
+.city-stops a:hover,.city-stops a:focus-visible{background:#172c38;color:#bafa55;outline-offset:-3px;text-decoration:none}
+@media(max-width:680px){.city-copy>span{font-size:14px}.city-stops a{padding:15px 12px}}

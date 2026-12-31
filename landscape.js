@@ -101,7 +101,7 @@
     c.restore();
   }
   function tick(now){
-    if(document.hidden||portal?.open)return;
+    if(document.hidden||portal?.open||document.body.hasAttribute('data-sleep'))return;
     const still=paused||reduced.matches;
     if(still||now-last>=(w<680?40:32)){
       if(last&&!still)clock+=Math.min(80,now-last)*.001;
@@ -135,6 +135,6 @@
     new MutationObserver(place).observe(study,{attributes:true,attributeFilter:['open'],childList:true});
     place()
   }
-  if(city)new MutationObserver(restart).observe(document.body,{attributes:true,attributeFilter:['class','data-view']});
+  if(city)new MutationObserver(restart).observe(document.body,{attributes:true,attributeFilter:['class','data-view','data-sleep']});
   addEventListener('resize',resize);resize();
 })();

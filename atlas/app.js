@@ -26,25 +26,48 @@ function view(v){
  const hash=v==='case'?'#'+slugs[active]:v==='list'?'#index':'';
  if(location.hash!==hash)history.replaceState(null,'',location.pathname+location.search+hash)
  }
+ $('#finder').hidden=v!=='list';
  mode=v;document.body.dataset.view=v;dir.hidden=v!=='list';article.hidden=v!=='case';world.inert=v!=='city';
  mapBtn.setAttribute('aria-pressed',v==='city');listBtn.setAttribute('aria-pressed',v==='list');
  current.disabled=v==='case';document.title=(v==='case'?projects[active][0]+' — ':'')+'Ziad Khaled · ATLAS';
 }
 function openCase(i){
+ document.body.classList.remove('exterior');
  if(mode!=='case')origin=mode;
  active=i;let [name,place,title,q,a,b,tech]=projects[i];
  view('case');article.innerHTML='<button class="back">← Back to '+(origin==='list'?'index':'city')+'</button><div class="label"><b></b>'+num(i)+' / '+place.toUpperCase()+'</div><h2>'+name+'</h2><em>'+title+'</em><h3>'+q+'</h3><p>'+a+'</p><p>'+b+'</p><div class="tech">'+tech+'</div>';
  const link=document.createElement('a');
  link.className='detail-link';link.href='../index.html#'+(i===0?'work':i===4?'tree-shap':'case/'+slugs[i]);
  link.textContent=i===0||i===4?'Read the research in SYNAPSE ↗':'Read the full case study in SYNAPSE ↗';
- article.append(link);
+ const copy=document.createElement('button');
+ copy.className='copy';copy.textContent='Copy link';
+ copy.onclick=async()=>{
+  const url='https://ziad-khaled-ai.github.io/?atlas='+slugs[i];
+  try{await navigator.clipboard.writeText(url);copy.textContent='Link copied'}
+  catch{const field=document.createElement('input');field.value=url;field.readOnly=true;field.setAttribute('aria-label','Project link');copy.replaceWith(field);field.select()}
+ };
+ article.append(link,copy);
+ {
+  const compare=document.createElement('button');
+  compare.className='inspect';compare.textContent='Show exterior';
+  compare.onclick=()=>{
+   const update=()=>{
+     const outside=document.body.classList.toggle('exterior');
+     compare.textContent=outside?'Show interior':'Show exterior';
+     render()
+   };
+   if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(update);
+   else update()
+  };
+  article.querySelector('.back').after(compare)
+ }
  article.scrollTop=0;article.querySelector('button').onclick=back;article.focus({preventScroll:true});
  if(window.atlas3D){if(t===1)render();else move(1);return}
  if(!loaded)loaded=new Promise(resolve=>{let script=document.createElement('script');script.src='buildings/interior.js';script.onload=resolve;document.head.append(script)});
  loaded.then(()=>{if(mode!=='case'||active!==i)return;if(!tiles[i][3])tiles[i][3]=layer(interior,i);if(t===1){render()}else move(1)})
 }
 function home(){view('city');move(0);mapBtn.focus()}
-function indexView(){document.body.classList.remove("moving");view('list');cancelAnimationFrame(frame);t=0;render();dir.children[active].focus()}
+function indexView(){document.body.classList.remove("moving");view('list');cancelAnimationFrame(frame);t=0;render();filterProjects();query.focus({preventScroll:true})}
 function back(){if(mode==='case'&&origin==='list')indexView();else home()}
 function cycle(n){
  const i=(active+n+7)%7;
@@ -69,8 +92,40 @@ world.onpointercancel=()=>down=null;
 world.onpointerup=e=>{if(!down||world.inert)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];down=null;
  if(e.pointerType!=="mouse"&&Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){blockUntil=performance.now()+480;e.preventDefault();cycle(dx<0?1:-1);return}
  if(Math.hypot(dx,dy)<12&&!e.target.closest('.pin')){let i=hit(e);if(i!=null)openCase(i)}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(mode==='city'&&embedded)parent.postMessage({atlas:'close'},location.origin);else back()}if(mode!=='list'&&['ArrowLeft','ArrowRight'].includes(e.key)){cycle(e.key==='ArrowLeft'?-1:1);if(mode==='city'&&!world.inert)pins[active].focus()}});
-function route(){
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.target===query&&e.key!=='Escape')return;
+ if(e.key==='/'){e.preventDefault();indexView();query.select();return}
+ if(/^[1-7]$/.test(e.key)){openCase(Number(e.key)-1);return}
+ if(e.key==='Escape'&&mode==='list'&&query.value){e.preventDefault();query.value='';filterProjects();return}
+ if(e.key==='Escape'){e.preventDefault();if(mode==='city'&&embedded)parent.postMessage({atlas:'close'},location.origin);else back()}if(mode!=='list'&&['ArrowLeft','ArrowRight'].includes(e.key)){cycle(e.key==='ArrowLeft'?-1:1);if(mode==='city'&&!world.inert)pins[active].focus()}});
+const query=$('#query');
+ function filterProjects(){
+   let count=0;
+   const words=query.value.toLowerCase().trim().split(/\s+/);
+   projects.forEach((project,i)=>{
+     const text=project.join(' ').toLowerCase();
+     const match=words.every(word=>text.includes(word));
+     dir.children[i].hidden=!match;if(match)count++
+   });
+   $('#matches').textContent=count?count+' / 7':'No matches';
+   dir.scrollTop=0
+ }
+ query.oninput=filterProjects;
+ query.onkeydown=e=>{
+   const first=dir.querySelector('button:not([hidden])');
+   if(e.key==='Enter')first?.click();
+   if(e.key==='ArrowDown'){e.preventDefault();first?.focus()}
+ };
+ $('#lens').onclick=e=>{
+   const action=e.target.dataset.move,cam=window.atlas3D;
+   if(!action||!cam)return;
+   if(action==='reset'){cam.orbit(0);cam.zoom(0)}
+   else if(action==='left'||action==='right')cam.orbit(cam.spin+(action==='left'?-.11:.11));
+   else cam.zoom(action==='in'?.09:-.09);
+   render()
+ };
+ function route(){
  const i=slugs.indexOf(location.hash.slice(1));
  if(i>=0){active=i;render();openCase(i)}
  else if(location.hash==='#index')indexView();
@@ -83,6 +138,7 @@ $('#light').onclick=()=>{
  document.querySelector('meta[name=theme-color]').content=night?'#08131c':'#e9e5dc';render()
 };
 if(embedded){
+ document.body.classList.add('integrated');
  $('.synapse').textContent='← Back';
  document.addEventListener('click',e=>{
  const link=e.target.closest('a');if(!link)return;
@@ -90,5 +146,21 @@ if(embedded){
  if(link.matches('.brand'))home();
  else parent.postMessage({atlas:link.matches('.detail-link')?'go':'close',hash:link.hash},location.origin)
  })
+}
+if(embedded){
+ document.body.setAttribute('data-sleep','');
+ window.addEventListener('message',e=>{
+   if(e.source!==parent||e.origin!==location.origin)return;
+   const route=e.data?.cityRoute;
+   if(route==='sleep'){document.body.setAttribute('data-sleep','');return}
+   document.body.removeAttribute('data-sleep');
+   if(mode==='city'&&route==='city'&&!t)return;
+   cancelAnimationFrame(frame);document.body.classList.remove('moving');
+   t=0;view('city');render();
+   if(route==='index')indexView();
+   const i=slugs.indexOf(route);
+   if(i>=0)openCase(i);
+ });
+ window.addEventListener('load',()=>requestAnimationFrame(()=>parent.postMessage({atlas:'ready'},location.origin)))
 }
 window.onresize=render;window.addEventListener('hashchange',route);route()

@@ -198,12 +198,13 @@ const bridges=[[0,1],[1,2],[0,3],[2,4],[1,5],[1,6],[3,5],[4,6]].map(([a,b])=>{
  batch(g,put=>{put(0,-6,0,35,5,23,white);for(let z of [-11,11])put(0,-1,z,35,2,1,chrome,cube,1)});
  const stripe=group(g);batch(stripe,put=>put(0,-1,0,35,1,5,0xffffff,cube,5));return {a,b,g,stripe}
 });
-let spin=0;let last='',size='',lastShadow='';
+let spin=0,magnification=1;let last='',size='',lastShadow='';
 const v=new T.Vector3(),ray=new T.Raycaster(),pointer=new T.Vector2();
 function draw(i,t){
  const w=innerWidth,h=innerHeight,m=w<740&&!(w>h&&h<=540);
  const night=document.body.classList.contains('night');
- const key=[w,h,i,t,spin,night].join(':');if(key===last)return;last=key;
+ const outside=document.body.classList.contains('exterior')?t:0;
+ const key=[w,h,i,t,spin,night,magnification,outside].join(':');if(key===last)return;last=key;
  scene.environmentIntensity=night?.13:.38;
  sun.color.setHex(night?0x99c2ff:0xfff1dd);sun.intensity=night?1.13:1.87;
  sky.intensity=night?.19:.53;rimLight.intensity=night?.82:0;
@@ -213,16 +214,16 @@ function draw(i,t){
  const ratio=moving?(software?(m?.86:.6):Math.min(devicePixelRatio,1.25)):Math.min(Math.max(devicePixelRatio,m?1.7:1.3),m?2:1.65);
  const dims=[w,h,ratio].join(':');
  if(size!==dims){size=dims;renderer.setDrawingBufferSize(w,h,ratio)}
- const u=T.MathUtils.smoothstep(t,.21,.76),zoom=T.MathUtils.lerp(Math.min(w/(m?727:822),h/(m?780:721)),Math.min(w/(m?254:438),h/(m?548:340)),t);
+ const reveal=t-outside,u=T.MathUtils.smoothstep(reveal,.21,.76),zoom=T.MathUtils.lerp(Math.min(w/(m?727:822),h/(m?780:721)),Math.min(w/(m?254:438),h/(m?548:340)),t);
  const sweep=Math.sin(Math.PI*t);
  const direction=coords[i][0]>coords[i][1]?1:-1;
  const angle=Math.PI/4-.33*t+spin*(1-t)+direction*.21*sweep;
  const tilt=(m?.59:.514)+(m?.12:.195)*t+.12*sweep;
  const offsetX=-w*(m?0:.239)*t,offsetY=h*((m?.548:.568)-.5-(m?.24:.04)*t);
- camera.zoom=1-.105*sweep;
+ camera.zoom=1-.105*sweep+(magnification-1)*(1-t)-outside*(i===0?.34:.18);
  camera.left=(-w/2-offsetX)/zoom;camera.right=(w/2-offsetX)/zoom;
  camera.top=(h/2+offsetY)/zoom;camera.bottom=(-h/2+offsetY)/zoom;
- const target=sites[i].root.position.clone().multiplyScalar(t);
+ const target=sites[i].root.position.clone().multiplyScalar(t);target.y=outside*heights[i]*.31;
  camera.position.set(Math.sin(angle)*Math.cos(tilt),Math.sin(tilt),Math.cos(angle)*Math.cos(tilt)).multiplyScalar(1100).add(target);
  camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld();
  section.constant=T.MathUtils.lerp(150,2,u);
@@ -235,16 +236,16 @@ function draw(i,t){
  batch(inside,b=>room(i,b));
  for(let x of [-26,0,26])for(let z of [-16,5,26])shadow(inside,x,5.1,z+1,31,24,.53)
  }
- inside.visible=chosen&&t>.12;
+ inside.visible=chosen&&reveal>.12;
  const cut=chosen?u:0;
  body.visible=cut<.995;
- lid.position.y=chosen?T.MathUtils.smoothstep(t,.06,.82)*105:0;
- lid.scale.setScalar(chosen?1-T.MathUtils.smoothstep(t,.49,.83):1);lid.visible=lid.scale.x>.005;
+ lid.position.y=chosen?T.MathUtils.smoothstep(reveal,.06,.82)*105:0;
+ lid.scale.setScalar(chosen?1-T.MathUtils.smoothstep(reveal,.49,.83):1);lid.visible=lid.scale.x>.005;
  floating.material.opacity=.32*shrink
  });
  bridges.forEach(({a,b,g,stripe})=>{g.visible=t<.38;g.scale.z=Math.max(.001,1-t/.38);stripe.visible=a===i||b===i});
  renderer.shadowMap.autoUpdate=false;
- const sk=night+':'+(t===0?'city':i+':'+Math.round(t*12));
+ const sk=night+':'+outside+':'+(t===0?'city':i+':'+Math.round(t*12));
  renderer.shadowMap.needsUpdate=sk!==lastShadow&&(!moving||!software);
  if(renderer.shadowMap.needsUpdate)lastShadow=sk;
  renderer.render(scene,camera);
@@ -267,9 +268,10 @@ function pick(x,y){
  return result
 }
 canvas.setAttribute('aria-hidden','true');canvas.id='city3d';
-const backup=document.querySelector('canvas');backup.after(canvas);backup.hidden=true;
+const backup=document.querySelector('#world canvas');backup.after(canvas);backup.hidden=true;
 canvas.addEventListener('webglcontextlost',()=>{window.atlas3D=null;canvas.hidden=true;backup.hidden=false;window.dispatchEvent(new Event('resize'))});
-window.atlas3D={draw,pick,orbit(value){spin=T.MathUtils.clamp(value,-.26,.26)},get spin(){return spin}};
+function wLimit(){return innerWidth<740?1.05:1.24}
+window.atlas3D={draw,pick,zoom(step){magnification=step?T.MathUtils.clamp(magnification+step,.76,Math.min(1.24,wLimit())):1},orbit(value){spin=T.MathUtils.clamp(value,-.26,.26)},get spin(){return spin}};
 window.dispatchEvent(new Event('resize'));
 }
 try{init()}catch(err){console.warn('Using the illustrated city',err)}
