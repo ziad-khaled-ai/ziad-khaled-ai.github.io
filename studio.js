@@ -4,7 +4,7 @@
   const connections = [
     ['TreeSHAP · Explain a prediction', '#lab', '#tab-shap'],
     ['MIZAN · Trace an answer', '#lab', '#tab-mizan'],
-    ['Digital twin · Enter the classroom', '#projects', '[data-filter="3d"]'],
+    ['ATLAS · Explore the 3D city', 'atlas/index.html', null],
     ['SparkWeave · Compare results', '#work', null]
   ];
   const forms = [...document.querySelectorAll('[data-shape]')];
@@ -25,7 +25,7 @@
   link.addEventListener('click', () => {
     const target = connections[shape][2];
     if (target) get(target)?.click();
-    if (shape === 2) get('#project-tab-0')?.click();
+
   });
   const sections = [...document.querySelectorAll('main section[id]')];
   const links = [...document.querySelectorAll('nav a[href^="#"]')];

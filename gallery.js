@@ -133,6 +133,11 @@
     const notes = card.querySelector('.dossier-body').cloneNode(true);
     notes.prepend(element('h2','',card.querySelector('summary').textContent));
     page.append(nav,heading,image,copy,notes,card.querySelector('.stack').cloneNode(true));
+    if(i<5){
+      const city=element('a','to-atlas','Explore this system in ATLAS ↗');
+      city.href='atlas/index.html#'+studies[i][0];
+      page.append(city);
+    }
     view.replaceChildren(page);
     if (!view.open) view.showModal();
     view.scrollTop = 0;

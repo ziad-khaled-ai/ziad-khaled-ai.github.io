@@ -99,3 +99,14 @@
   .site-footer .footer-links {display:flex; flex-direction:column; align-items:stretch; gap:0}
   .site-footer a {border-top:1px solid var(--line); min-height:50px}
 }
+
+#tree-shap{scroll-margin-top:110px}
+.to-atlas{display:inline-block;color:#c3fa75;font-size:15px;padding:10px 0;text-decoration:underline;text-underline-offset:5px}
+.atlas-strip{display:flex;align-items:center;background:#e9e5dc;color:#171918;gap:4%;padding-right:4%;margin:0 0 3rem;overflow:hidden;font-size:clamp(19px,2.7vw,40px);font-weight:600;letter-spacing:-.045em;line-height:1.1;text-decoration:none}
+.atlas-strip img{width:33%;transition:transform .5s}
+.atlas-strip small{display:block;font:600 11px monospace;letter-spacing:.1em;margin-bottom:12px}
+.atlas-strip b{margin-left:auto;color:#bc3413}
+@media(prefers-reduced-motion:no-preference){.atlas-strip:hover img{transform:scale(1.05)}}
+@media(max-width:600px){.atlas-strip small{font-size:9px;letter-spacing:0;margin-bottom:6px}.atlas-strip img{height:120px;object-fit:cover}.hero-actions{flex-wrap:wrap}}
+
+@media(max-width:1050px){.hero .hero-actions{gap:6px}.hero .hero-actions a{padding:9px 7px;font-size:clamp(11px,3vw,13px);gap:5px;flex:1;justify-content:center;white-space:nowrap}.hero-actions a span{display:none}}

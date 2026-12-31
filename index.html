@@ -63,6 +63,7 @@
         <p class="lead">I build systems that explain their decisions. At <a href="https://github.com/veriales-research">Veriales Research</a>, I study how to verify the code AI writes.</p>
         <div class="hero-actions">
           <a class="button" href="#projects">Explore work <span>↘</span></a>
+          <a class="button-ghost" href="atlas/index.html">ATLAS · 3D city ↗</a>
           <a class="button-ghost" href="#lab">Try the lab <span>→</span></a>
         </div>
       </div>
@@ -104,7 +105,7 @@
             <span class="domain-label">Big Data &amp; Compiler Verification</span>
             <span class="pill">Private research</span>
           </div>
-          <h3>SparkWeave-Arabic</h3>
+          <h3>SparkWeave-Arabic</h3><a class="to-atlas" href="atlas/index.html#sparkweave">Visit the data center ↗</a>
           <p>I built a compiler that translates a subset of Python functions for Arabic text normalization into native Spark SQL. It checks the syntax first, then compares the two implementations on the same inputs.</p>
           <p>Across the Wave 3 single-column text evaluation on live Spark 4.2, the strict grammar compiler matched Python on <strong>58 of 59 cases</strong>. The single divergence exposed a three-valued logic trap: Python f-strings serialize a missing value as the literal text <code>"None"</code>, whereas Spark SQL propagates <code>NULL</code>.</p>
 
@@ -147,7 +148,7 @@
               <span class="domain-label">Explainable AI &amp; Cooperative MARL</span>
               <span class="pill">15 / 15 pytest passing</span>
             </div>
-            <h3>Dual-Role TreeSHAP inside the RL loop</h3>
+            <h3 id="tree-shap">Dual-Role TreeSHAP inside the RL loop</h3><a class="to-atlas" href="atlas/index.html#simulation">Visit the simulation center ↗</a>
             <p>On extreme tabular class imbalance, static post-hoc explainability arrives too late. As XAI integration lead on our cooperative CTDE multi-agent RL framework, I embedded exact <code>TreeSHAP</code> as a live dual optimization signal inside <code>JointFSDAEnv</code>.</p>
           </article>
           <article class="prose">
@@ -287,6 +288,7 @@ return f"[{norm}]"</pre>
     </section>
 
     <section id="projects" class="section">
+      <a class="atlas-strip" href="atlas/index.html"><img loading="lazy" src="atlas/city.jpg" alt=""><span><small>ATLAS &nbsp; / &nbsp; 3D PORTFOLIO</small>Explore seven systems as a city</span><b>↗</b></a>
       <div class="section-head">
         <div>
           <p class="chapter">03 / Project archive</p><h2 class="title">Selected systems.</h2>
