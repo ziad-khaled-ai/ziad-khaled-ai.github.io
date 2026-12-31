@@ -7,6 +7,7 @@ const pins=projects.map(([name,place],i)=>{
  let row=document.createElement('button');row.innerHTML='<small>'+num(i)+'</small>'+name+'<em>'+place+'</em>↗';row.onclick=()=>openCase(i);dir.append(row);return pin
 });
 function render(){
+ window.dispatchEvent(new CustomEvent('atlas-select',{detail:active}));
  draw(active,t);
  pins.forEach((p,i)=>{let [x,y,h]=lots[i];if(!window.atlas3D){p.style.left=ox+scale*x+'px';p.style.top=oy+scale*(y-h-13)+'px'}p.classList.toggle('chosen',active===i)});
  current.innerHTML='<small>'+num(active)+' / 07</small>'+projects[active][0]+(mode==='case'?'':' ↗');

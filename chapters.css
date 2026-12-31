@@ -184,3 +184,6 @@ body{isolation:isolate}
 .city-stops small{font:12px monospace;color:#95cfdf}
 .city-stops a:hover,.city-stops a:focus-visible{background:#172c38;color:#bafa55;outline-offset:-3px;text-decoration:none}
 @media(max-width:680px){.city-copy>span{font-size:14px}.city-stops a{padding:15px 12px}}
+
+body{background:radial-gradient(ellipse 58% 50% at 86% 44%,#13292390,transparent),radial-gradient(ellipse 38% 52% at 0 57%,#142d3499,transparent),#050809;background-attachment:fixed}
+#landscape{mask-image:linear-gradient(90deg,#000,#0006 24%,#0005 57%,#000)}

@@ -146,3 +146,8 @@ body:not([data-view=city]) #lens,body:not(:has(#city3d:not([hidden]))) #lens,.in
 
 body:not(:has(#city3d:not([hidden]))) .inspect{display:none}
 @media(min-width:740px){.map-title strong{font-size:min(11vw,11.5vh)}}
+
+body.night{background:radial-gradient(ellipse 54% 38% at 50% 54%,#183f52 0%,transparent 95%),radial-gradient(ellipse 48% 45% at 100% 51%,#0a3941,transparent),radial-gradient(ellipse 52% 60% at 0% 57%,#122d45,transparent),#040c16}
+body:not(.night) #landscape{opacity:.63}
+body.night[data-view=city] #landscape{mask-image:none}
+@media(max-width:739px){body.night[data-view=city] #landscape{mask-image:linear-gradient(#0006,#000 35%,#000 65%,#0002 86%)}}

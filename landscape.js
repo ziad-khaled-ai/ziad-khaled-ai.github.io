@@ -11,7 +11,7 @@
   const {sin,cos,PI}=Math;
   let seed=241;
   const random=()=> (seed=seed*16807%2147483647)/2147483647;
-  const stars=Array.from({length:620},()=>[random()-.5,random()-.5,random(),random()]);
+  const stars=Array.from({length:440},()=>[random()-.5,random()-.5,random(),random()]);
   let w,h,last=0,clock=0,raf,paused=false,dx=0,dy=0,x=0,y=0,travel=0,scroll=0;
   const portal=document.querySelector('#city-page');
   const toggle=document.createElement('button');
@@ -27,94 +27,117 @@
   else document.body.append(toggle);
   toggle.onclick=()=>{paused=!paused;document.body.classList.toggle('sky-off',paused);label();restart()};
   label();
+  // The ribbons share cubic control points. Depth shifts their phase and perspective.
+  function ribbons(time,night,focus){
+    const count=w<680?19:25;
+    const span=w*1.32, rise=Math.min(h*.34,w*.35);
+    const swell=sin(time*.34),drift=cos(time*.22);
+    const baseline=h*(city?.605:.625)-focus*h*.08;
+    const accent=night?(city?'#baff6d':'#d6ff82'):'#b4311e';
+    const thread=night?(city?'#71eafa':'#96f6d3'):'#306e79';
+    for(let row=0;row<count;row++){
+      const f=row/(count-1),depth=f-.5;
+      const angle=f*3.8+time*.24;
+      const z=1/(1.18-f*.34);
+      const top=baseline+depth*rise*.71+y*38*z;
+      const k=rise*z;
+      const offset=x*48*z+drift*14;
+      const left=offset-w*.16;
+      const a=top+k*(.56*cos(angle)-.22),b=top+k*(.38*sin(angle)-.42);
+      const mid=top+k*(.31+.13*sin(angle+time*.16));
+      const cx=w*.48+offset+span*.045*swell;
+      const end=left+span;
+      c.beginPath();
+      c.moveTo(left,a);
+      c.bezierCurveTo(left+span*.25,top-k*(1.15+.52*sin(angle)),cx-span*.26,mid+k*(.52*cos(angle)),cx,mid);
+      c.bezierCurveTo(cx+span*.26,mid-k*(.52*cos(angle)),end-span*.23,top-k*(1.07+.47*cos(angle)),end,b);
+      c.lineWidth=.62+.55*f;
+      c.globalAlpha=(city?.27:.31)*(.48+.52*sin(f*PI));
+      c.strokeStyle=row%9===0?accent:thread;c.stroke();
+      if(row%5===1){
+        // One short data pulse travels along each highlighted strand.
+        const distance=(time*28+row*137)%(span*1.7);
+        c.setLineDash([2,5,18,span*1.72]);c.lineDashOffset=-distance;
+        c.strokeStyle=accent;c.globalAlpha=.85;c.lineWidth=1.65;c.stroke();
+        c.setLineDash([]);
+      }
+    }
+    c.globalAlpha=1;
+  }
+  let selected=1,highlight=1;
+  function orbits(ox,oy,scale,time,night,focus){
+    c.save();c.translate(ox,oy);
+    c.rotate(-.095+.028*sin(time*.15)+x*.05);
+    const radius=scale*(.442+.05*focus);
+    const ry=radius*(.408+.036*cos(time*.23)+y*.04);
+    const line=night?'#83e9fb':'#23667c';
+    const accent=night?'#bbff60':'#e13f1a';
+    for(let i=0;i<3;i++){
+      const rx=radius*(1+i*.052),rz=ry*(1+i*.082);
+      c.beginPath();c.ellipse(0,0,rx,rz,0,0,PI*2);
+      c.strokeStyle=line;c.lineWidth=i===1?1.6:.85;c.globalAlpha=i===1?.42:.25;
+      if(i===1){c.setLineDash([1,8]);c.lineDashOffset=-time*3}
+      c.stroke();c.setLineDash([]);
+    }
+    for(let i=0;i<7;i++){
+      const angle=i*PI*2/7+time*.028-.45;
+      const sx=radius*cos(angle),sy=ry*sin(angle);
+      c.fillStyle=i===selected?accent:line;c.globalAlpha=.93;
+      c.beginPath();c.arc(sx,sy,i===selected?3.5:2,0,2*PI);c.fill();
+    }
+    const angle=highlight*PI*2/7+time*.028-.45;
+    c.strokeStyle=accent;c.globalAlpha=.86;c.lineWidth=1.6;
+    c.beginPath();c.ellipse(0,0,radius,ry,0,angle-.20,angle+.055);c.stroke();
+    c.beginPath();c.arc(radius*cos(angle),ry*sin(angle),8+sin(time*2),0,2*PI);c.stroke();
+    c.restore()
+  }
   function paint(){
     const night=!city||document.body.classList.contains('night');
-    const progress=city?Number(getComputedStyle(document.body).getPropertyValue('--story')):0;
+    const progress=city?(paused||reduced.matches?Number(document.body.dataset.view==='case'):Number(document.body.style.getPropertyValue('--story'))):0;
     const scale=Math.min(w,h*1.5);
-    const ox=w*(.5-(w>739?.23:0)*progress)+x*24;
-    const oy=h*(city?.56:.53)+y*16;
-    const tone=night?(city?'100,218,247':'124,207,185'):'44,81,84';
-    const signal=night?'196,255,118':'189,58,20';
-    const ink=(a,col=tone)=>'rgba('+col+','+a+')';
-    const time=clock+travel*.95;
+    const ox=w*(.5-(w>739?.23:0)*progress)+x*16;
+    const oy=h*((city?.56:.53)-(w<740?.24:.03)*progress)+y*10;
+    const time=clock+travel*.87;
     c.clearRect(0,0,w,h);
-    c.save();
-    c.translate(ox,oy);
-    const tilt=.09*sin(time*.13)+x*.045;
-    c.rotate(tilt);
-    // Perspective star field. Wrap at the near plane.
-    for(const [sx,sy,z,phase] of stars){
-      const depth=.25+((z+10-clock*.009-travel*.032)%1+1)%1;
-      const px=(sx*w*1.42+x*19)/depth,py=(sy*h*1.48+y*13)/depth;
-      const r=(.46+phase*.95)/depth;
-      if(Math.abs(px)>w||Math.abs(py)>h)continue;
-      c.fillStyle=ink((.22+.17*sin(phase*33+time*.72))*(night?1:.65),phase>.86?signal:tone);
+    c.fillStyle=night?'#bcecf9':'#396573';
+    for(let i=0;i<stars.length;i++){
+      const [sx,sy,z,phase]=stars[i];
+      const depth=.38+((z+10-clock*.006-travel*.021)%1+1)%1;
+      const px=w*.5+(sx*w*1.5+x*18)/depth,py=h*.5+(sy*h*1.5+y*13)/depth;
+      if(px<0||px>w||py<0||py>h)continue;
+      const r=(.44+phase*.99)/depth;
+      c.globalAlpha=(.34+.19*sin(phase*31+time*.62))*Math.min(1,(depth-.38)*6,(1.38-depth)*6);
       c.fillRect(px,py,r,r);
-    }
-    // Distant contour lines rise either side of a valley, then pass below the camera.
-    const rows=w<680?31:49;
-    const cols=w<680?62:98;
-    const near=1.05,far=6.1;
-    const phase=(clock*.32+travel*3)%1;
-    const horizon=h*(city?-.11:-.16);
-    const ridge=(u,z)=>.28*sin(u*3.7+z*1.35+time*.18)+.19*cos(u*7.1-z*.88)+.09*sin(u*13+z*2.1);
-    for(let j=rows-1;j>=0;j--){
-      const q=(j+1-phase)/rows,z=near+q*(far-near);
-      const f=scale/z;
-      const gain=Math.min(1,q*6,(1-q)*8);
-      c.beginPath();
-      for(let k=0;k<=cols;k++){
-        const u=(k/cols-.5)*6.8+x*.01;
-        const side=Math.min(1,Math.abs(u)*.97);
-        const height=side*(.75+ridge(u,z))-.15;
-        const px=u*f*(w<h?1.24:1.6);
-        const py=horizon+(1.05-height)*f*(w<h?1.35:.86)+h*.075;
-        c.lineTo(px,py);
-        if((k+3*j)%19===0){
-          c.fillStyle=ink(.64*gain,signal);
-          c.fillRect(px-1,py-1,2,2);
-        }
-      }
-      c.lineWidth=.65+(.6*(1-q));
-      c.strokeStyle=ink(gain*(city?.35:.21)*(1-q*.53));
-      c.stroke();
-    }
-    // Inclined elliptical tracks with moving registration marks.
-    if(city){
-      for(let i=0;i<3;i++){
-        const radius=scale*(.45+i*.106)*(1+progress*.22);
-        const a=time*(.105+i*.034)+i*2.2;
-        const ry=radius*(.37+i*.033);
-        c.save();c.rotate((i-1)*.19);
-        c.beginPath();c.ellipse(0,0,radius,ry,0,0,PI*2);
-        c.strokeStyle=ink(.20);c.lineWidth=.8;c.stroke();
-        for(let n=0;n<2;n++){
-          let p=a+n*PI;
-          c.beginPath();c.ellipse(0,0,radius,ry,0,p-.23,p);
-          c.strokeStyle=ink(.48,i===1?signal:tone);c.lineWidth=1.25;c.stroke();
-          c.beginPath();c.arc(cos(p)*radius,sin(p)*ry,2.6,0,PI*2);
-          c.fillStyle=ink(.96,i===1?signal:tone);c.fill()
-        }
-        c.restore();
+      if(i%17===0){
+        c.fillRect(px-r*1.5,py+r*.3,r*4,.6);
+        c.fillRect(px+r*.3,py-r*1.5,.6,r*4)
       }
     }
-    c.restore();
+    c.globalAlpha=1;
+    ribbons(time,night,progress);
+    if(city)orbits(ox,oy,scale,time,night,progress);
   }
   function tick(now){
     if(document.hidden||portal?.open||document.body.hasAttribute('data-sleep'))return;
     const still=paused||reduced.matches;
-    if(still||now-last>=(w<680?40:32)){
-      if(last&&!still)clock+=Math.min(80,now-last)*.001;
-      last=now;
-      x+=(dx-x)*.07;y+=(dy-y)*.07;travel+=(scroll-travel)*.09;
-      paint();
-    }
-    if(!still)raf=requestAnimationFrame(tick);
+    const dt=last?Math.min(64,now-last):16;
+    last=now;
+    if(!still)clock+=dt*.001;
+    const damp=still?1:1-Math.exp(-dt/170);
+    x+=(dx-x)*damp;y+=(dy-y)*damp;travel+=(scroll-travel)*damp;
+    highlight+=((selected-highlight+10.5)%7-3.5)*damp;
+    highlight=(highlight+7)%7;
+    paint();
+    if(!still)raf=requestAnimationFrame(tick)
   }
+  addEventListener('atlas-select',e=>{
+    selected=e.detail;
+    if(paused||reduced.matches)restart()
+  });
   function restart(){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(tick)}
   function resize(){
     w=innerWidth;h=innerHeight;
-    const ratio=Math.min(devicePixelRatio,1.3,1800/Math.max(w,h));
+    const ratio=Math.min(devicePixelRatio,1.25,Math.sqrt(970000/(w*h)));
     layer.width=w*ratio;layer.height=h*ratio;c.setTransform(ratio,0,0,ratio,0,0);
     restart()
   }
