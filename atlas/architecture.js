@@ -214,8 +214,12 @@ function draw(i,t){
  const dims=[w,h,ratio].join(':');
  if(size!==dims){size=dims;renderer.setDrawingBufferSize(w,h,ratio)}
  const u=T.MathUtils.smoothstep(t,.21,.76),zoom=T.MathUtils.lerp(Math.min(w/(m?727:822),h/(m?780:721)),Math.min(w/(m?254:438),h/(m?548:340)),t);
- const angle=Math.PI/4-.33*t+spin*(1-t),tilt=(m?.59:.514)+(m?.12:.195)*t;
+ const sweep=Math.sin(Math.PI*t);
+ const direction=coords[i][0]>coords[i][1]?1:-1;
+ const angle=Math.PI/4-.33*t+spin*(1-t)+direction*.21*sweep;
+ const tilt=(m?.59:.514)+(m?.12:.195)*t+.12*sweep;
  const offsetX=-w*(m?0:.239)*t,offsetY=h*((m?.548:.568)-.5-(m?.24:.04)*t);
+ camera.zoom=1-.105*sweep;
  camera.left=(-w/2-offsetX)/zoom;camera.right=(w/2-offsetX)/zoom;
  camera.top=(h/2+offsetY)/zoom;camera.bottom=(-h/2+offsetY)/zoom;
  const target=sites[i].root.position.clone().multiplyScalar(t);

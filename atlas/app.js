@@ -13,7 +13,7 @@ function render(){
 }
 function select(i){if(mode==='city'&&i!==active){active=i;render()}}
 function move(end){
- cancelAnimationFrame(frame);let from=t,start=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.abs(end-t)*880;
+ cancelAnimationFrame(frame);let from=t,start=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.abs(end-t)*1240;
  let elapsed=0,previous=start;
  function step(now){elapsed+=Math.max(0,Math.min(108,now-previous));previous=now;let u=duration?Math.min(1,elapsed/duration):1;t=from+(end-from)*u*u*u*(10-15*u+6*u*u);
  draw(active,t);if(u<1)frame=requestAnimationFrame(step);else{render();world.inert=mode!=='city';document.body.classList.remove('moving')}}
@@ -46,7 +46,13 @@ function openCase(i){
 function home(){view('city');move(0);mapBtn.focus()}
 function indexView(){document.body.classList.remove("moving");view('list');cancelAnimationFrame(frame);t=0;render();dir.children[active].focus()}
 function back(){if(mode==='case'&&origin==='list')indexView();else home()}
-function cycle(n){let i=(active+n+7)%7;if(mode==='case')openCase(i);else select(i)}
+function cycle(n){
+ const i=(active+n+7)%7;
+ if(mode!=='case')return select(i);
+ if(t===1&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   document.startViewTransition(()=>openCase(i))
+ }else openCase(i)
+}
 mapBtn.onclick=home;listBtn.onclick=indexView;
 $('#prev').onclick=()=>cycle(-1);$('#next').onclick=()=>cycle(1);current.onclick=()=>openCase(active);
 function hit(e){

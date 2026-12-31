@@ -24,7 +24,7 @@
   }
   function hide() {
     if (!page.open) return;
-    page.close();
+    page.close();page.classList.remove('leaving');
     page.replaceChildren();
     frame = null;
     document.title = baseTitle;
@@ -32,6 +32,12 @@
     window.scrollTo({top:scrollYBefore,behavior:'instant'});
   }
   function leave() {
+    if(page.classList.contains('leaving'))return;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){finishLeave();return}
+    page.classList.add('leaving');
+    setTimeout(()=>{if(page.open&&page.classList.contains('leaving'))finishLeave()},425)
+  }
+  function finishLeave() {
     if (history.state?.fromCityEntry) history.back();
     else {
       const url=new URL(location.href);

@@ -130,3 +130,35 @@ html:has(#city-page[open]){overflow:hidden}
 #city-page[open]{animation:city-in .48s cubic-bezier(.18,.75,.2,1)}
 @keyframes city-in{from{clip-path:inset(var(--cut,12% 8%) round 18px)}to{clip-path:inset(0 round 0)}}}
 @media(max-width:680px){.city-entry{flex-direction:column}.city-entry img{width:100%}.city-copy{padding:26px 0 0;width:100%;justify-items:center;gap:7px}.city-copy b{margin-top:9px;font-size:14px;padding:8px 18px}.city-copy small{font-size:10px}}
+
+body{isolation:isolate}
+#landscape{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:.88;mask-image:linear-gradient(90deg,#000,#0007 26%,#0005 65%,#000)}
+.sky-switch{position:fixed;right:12px;bottom:16px;border:1px solid #546761;background:#081116ed;color:#c8ff8f;border-radius:50%;width:36px;height:36px;z-index:15;font:16px monospace;cursor:pointer}
+#case-view{background:linear-gradient(90deg,#050708bd,#050708ee 25%,#050708ee 75%,#050708bd)}
+#case-view::backdrop{background:transparent;backdrop-filter:blur(5px)}
+@media(prefers-reduced-motion:no-preference){
+ #city-page[open]{animation-duration:.76s}
+ #city-page[open] iframe{animation:fly-through .95s cubic-bezier(.18,.8,.22,1) both}
+ @keyframes fly-through{from{opacity:.25;transform:scale(1.16)}to{opacity:1;transform:none}}
+ #city-page.leaving{animation:city-in .42s cubic-bezier(.5,0,.75,.25) reverse both}
+ #city-page.leaving::backdrop{animation:clear-out .42s ease both}
+ @keyframes clear-out{to{background-color:transparent}}
+ .city-entry:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(108deg,transparent 40%,#b8fffa12,transparent 60%);transform:translateX(-80%);transition:transform 1.2s}
+ .city-entry:hover:after{transform:translateX(80%)}
+}
+@media(max-width:680px){#landscape{opacity:.7}.sky-switch{right:6px;bottom:8px;width:32px;height:32px}}
+
+#case-view{background:#060b10;isolation:isolate}
+#case-view #landscape{opacity:.67}
+#case-view::backdrop{background:#050708}
+.city-orbits{position:absolute;inset:0 0 0 42%;pointer-events:none;z-index:-1}
+.city-orbits i{position:absolute;width:96%;aspect-ratio:1;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-11deg) scaleY(.4);border:2px solid #80ebff3b;border-radius:50%}
+.city-orbits i+i{transform:translate(-50%,-50%) rotate(12deg) scaleY(.38);width:103%}
+.city-orbits i:after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse 4px 9px at 50% 1%,#bafa55 75%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.sky-off) .city-orbits i:after{animation:revolve 18s linear infinite}
+ body:not(.sky-off) .city-orbits i+i:after{animation-duration:25s;animation-direction:reverse}
+ @keyframes revolve{to{transform:rotate(1turn)}}
+}
+@media(max-width:680px){.city-orbits{inset:50% 0 0}}
+@media(min-width:1051px) and (max-width:1260px){.hero .hero-actions a{font-size:14px;padding:10px 13px;gap:10px}}

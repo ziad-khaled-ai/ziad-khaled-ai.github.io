@@ -87,3 +87,24 @@ body.night{--paper:#08131c;--dark:#ecf7f7;--line:#b0cede55;--hot:#bafa55;backgro
 .night :focus-visible{outline-color:#c3ff6a}
 @media(max-width:739px){#light{order:3;width:35px;height:35px;font-size:20px}.synapse{margin:0 4px}nav button{padding:10px 6px}.brand{font-size:0;gap:0}.brand svg{width:28px}header{left:2%;right:2%}}
 @media(max-width:360px){header{font-size:11px}.synapse{font-size:10px}.brand svg{width:21px}}
+
+body{isolation:isolate}
+#landscape{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;transition:opacity .55s}
+.night:before{display:none}
+body[data-view=list] #landscape{opacity:.25}
+body[data-view=case] #landscape{mask-image:linear-gradient(90deg,#000 25%,#0002 55%)}
+.sky-switch{width:38px;height:38px;font-size:17px;border-radius:50%;border:1px solid var(--line);margin-right:10px}
+@media(max-width:739px){.sky-switch{order:3;width:31px;height:31px;margin:0;font-size:14px}#light{width:31px;height:31px}.synapse{margin:0}.brand{display:none}body[data-view=case] #landscape{mask-image:linear-gradient(#000 20%,#0002 48%)}}
+@media(prefers-reduced-motion:no-preference){
+ [data-view=list] #directory button{animation:row-rise .55s cubic-bezier(.18,.75,.2,1) both}
+ #directory button:nth-child(2){animation-delay:45ms}
+ #directory button:nth-child(3){animation-delay:90ms}
+ #directory button:nth-child(4){animation-delay:135ms}
+ #directory button:nth-child(5){animation-delay:180ms}
+ #directory button:nth-child(6){animation-delay:225ms}
+ #directory button:nth-child(7){animation-delay:270ms}
+ @keyframes row-rise{from{opacity:0;transform:translateY(22px)}}
+}
+
+body[data-view=city] #landscape{mask-image:linear-gradient(#000 0%,#000 68%,#0003 91%)}
+@media(max-width:739px){body[data-view=city] #landscape{mask-image:linear-gradient(#000 0%,#000 64%,#0002 82%)}}
