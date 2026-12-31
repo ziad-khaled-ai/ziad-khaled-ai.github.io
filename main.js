@@ -36,7 +36,7 @@
     if (n === 59) {
       return {
         head: `Case #59 · ${udfId}`,
-        body: `Divergence caught (Wave 3 new, ${nInputs} probe inputs) — Python coerces None to "[None]"; Spark SQL propagates NULL.`
+        body: `Divergence caught (Wave 3 new, ${nInputs} probe inputs) — Python evaluates f"Hello {None}!" to "'Hello None!'"; Spark SQL propagates NULL.`
       };
     }
     const cohort = isWave3New ? 'Wave 3 expanded grammar' : 'Pre-Wave-3 baseline grammar';
@@ -77,7 +77,7 @@
 
   // ---------- 2. Workbench Tabs ----------
   const tabBtns = $$('[role="tab"][data-tab]');
-  const tabPanels = $$('[role="tabpanel"]');
+  const tabPanels = $$('#lab [role="tabpanel"]');
 
   function selectTab(name, focusTab = false) {
     tabBtns.forEach(btn => {
@@ -425,6 +425,7 @@
         e.preventDefault();
         openPalette();
       } else if (e.key === 'Escape' && palette?.open) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
         closePalette();
       }
     });

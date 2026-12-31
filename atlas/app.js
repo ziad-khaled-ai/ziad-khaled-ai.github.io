@@ -96,7 +96,7 @@ function openCase(i){
  article.scrollTop=0;article.focus({preventScroll:true});
  if(window.atlas3D){if(t===1)render();else move(1);return}
  if(!loaded)loaded=new Promise((resolve,reject)=>{let script=document.createElement('script');script.src='buildings/interior.js';script.onload=resolve;script.onerror=()=>{loaded=null;reject(new Error('Failed to load interior.js'))};document.head.append(script)});
- loaded.then(()=>{if(mode!=='case'||active!==i)return;if(!tiles[i][3])tiles[i][3]=layer(interior,i);if(t===1){render()}else move(1)}).catch(()=>{})
+ loaded.then(()=>{if(mode!=='case'||active!==i)return;if(!tiles[i][3])tiles[i][3]=layer(interior,i);if(t===1){render()}else move(1)}).catch(()=>{if(mode!=='case'||active!==i)return;if(t===1)render();else move(1)})
 }
 function home(){view('city');move(0);mapBtn.focus()}
 function indexView(){document.body.classList.remove("moving");view('list');cancelAnimationFrame(frame);t=0;render();filterProjects();query.focus({preventScroll:true})}

@@ -27,6 +27,7 @@
     setTimeout(()=>{if(!ready)rescue.hidden=false},7000);
   }
   function send(action){
+    if(location.origin==='null')return;
     frame?.contentWindow?.postMessage({cityRoute:action},location.origin)
   }
   function expose(){
@@ -43,6 +44,8 @@
   function display(slug) {
     if (!allowed.has(slug)) return;
     if (page.open) {
+      page.classList.remove('leaving');
+      if (!waiting) bridge.hidden = true;
       slugNow = slug;
       send(slug);
       return;

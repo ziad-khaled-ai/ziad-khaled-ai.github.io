@@ -82,7 +82,7 @@
   view.setAttribute('aria-labelledby','case-title');
   document.body.append(view);
   const baseTitle = document.title;
-  let returnY, opener, active = -1, requested = -1, pending;
+  let returnY, returnHash, returning = false, opener, active = -1, requested = -1, pending;
   const element = (tag, cls, text) => {
     const el = document.createElement(tag);
     el.className = cls;
@@ -90,6 +90,7 @@
     return el;
   };
   function back() {
+    returning = true;
     if (history.state?.fromExplorer && opener) {
       history.back();
     }
@@ -103,7 +104,9 @@
     if (i < 0) {
       view.close();
       document.title = baseTitle;
-      const keepProjects = !location.hash || location.hash === '#projects';
+      const keepProjects = returning || !location.hash || location.hash === '#projects'
+        || (returnY != null && location.hash === returnHash);
+      returning = false;
       if (keepProjects) {
         if (returnY != null) window.scrollTo({top:returnY,behavior:'instant'});
         if (opener?.isConnected) opener.focus({preventScroll:true});
@@ -113,6 +116,7 @@
         }
       }
       returnY = null;
+      returnHash = null;
       opener = null;
       return;
     }
@@ -179,6 +183,7 @@
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
       e.preventDefault();
       returnY = window.scrollY;
+      returnHash = location.hash;
       opener = link;
       history.pushState({fromExplorer:true},'',link.hash);
       route();

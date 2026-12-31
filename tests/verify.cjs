@@ -108,7 +108,7 @@ const singleMap = {
 
 const multiMap = {
   '[role="tab"][data-tab]': tabBtns,
-  '[role="tabpanel"]': tabPanels,
+  '#lab [role="tabpanel"]': tabPanels,
   '[data-value]': sparkBtns,
   '[data-ds]': dsBtns,
   '#mizan-stages li': mizanStages,
@@ -226,6 +226,12 @@ assert.equal(palette.open, true);
 docListeners.keydown.forEach(fn => fn({ ctrlKey: true, key: 'k', preventDefault() {} }));
 assert.equal(palette.open, false);
 docListeners.keydown.forEach(fn => fn({ ctrlKey: true, key: 'k', preventDefault() {} }));
+assert.equal(palette.open, true);
+let escPrevented = false;
+docListeners.keydown.forEach(fn => fn({ key: 'Escape', preventDefault() { escPrevented = true; } }));
+assert.equal(palette.open, false);
+assert.equal(escPrevented, true, 'Escape in palette must call preventDefault to avoid closing stacked dialogs');
+cmdOpen.onclick();
 assert.equal(palette.open, true);
 cmdLinks[0].onclick();
 assert.equal(palette.open, false);

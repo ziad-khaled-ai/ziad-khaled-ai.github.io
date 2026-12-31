@@ -18,7 +18,7 @@ nav .nav-ext{border-left:1px solid var(--line-strong);padding-left:20px}
 .index-strip a:hover{text-decoration:none}.index-strip a:hover b{color:var(--accent)}
 .section{padding:clamp(64px,8vw,124px) 0}
 .chapter{margin-bottom:20px}
-h2.title{font-size:clamp(42px,5.5vw,84px);line-height:1.04;letter-spacing:-.064em;font-weight:500;max-width:19ch;text-wrap:balance}
+h1.title,h2.title{font-family:var(--font-sans);font-size:clamp(42px,5.5vw,84px);line-height:1.04;letter-spacing:-.064em;font-weight:500;max-width:19ch;margin:0;text-wrap:balance}
 .section-sub{font-size:17px;max-width:56ch}
 .section-intro-head{margin-bottom:44px}
 .panel,.workbench,.skills-grid .skill-group{background:linear-gradient(145deg,#121611,#0a0c0b);border-color:var(--line)}
@@ -99,3 +99,4 @@ h1 .dot{font-family:Arial;color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.trace{display:none}}
 .hero-visual:has(noscript img) :is(.canvas-stage,figcaption,#related){display:none}
 body:has(noscript img) .story{padding-bottom:0}
+.page-404{min-height:100svh;border-bottom:0;display:grid;align-content:center;gap:16px}
