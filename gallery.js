@@ -138,10 +138,11 @@
       city.href='atlas/index.html#'+studies[i][0];
       page.append(city);
     }
+    page.tabIndex = -1;
     view.replaceChildren(page);
     if (!view.open) view.showModal();
     view.scrollTop = 0;
-    close.focus({preventScroll:true,focusVisible:false});
+    page.focus({preventScroll:true});
   }
   function route() {
     const i = studies.findIndex(([slug]) => location.hash === '#case/'+slug);

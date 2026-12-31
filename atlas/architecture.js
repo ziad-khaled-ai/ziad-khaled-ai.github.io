@@ -271,7 +271,7 @@ canvas.setAttribute('aria-hidden','true');canvas.id='city3d';
 const backup=document.querySelector('#world canvas');backup.after(canvas);backup.hidden=true;
 canvas.addEventListener('webglcontextlost',()=>{window.atlas3D=null;canvas.hidden=true;backup.hidden=false;window.dispatchEvent(new Event('resize'))});
 function wLimit(){return innerWidth<740?1.05:1.24}
-window.atlas3D={draw,pick,zoom(step){magnification=step?T.MathUtils.clamp(magnification+step,.76,Math.min(1.24,wLimit())):1},orbit(value){spin=T.MathUtils.clamp(value,-.26,.26)},get spin(){return spin}};
+window.atlas3D={draw,pick,zoom(step){magnification=step?T.MathUtils.clamp(magnification+step,.76,Math.min(1.24,wLimit())):1},orbit(value){spin=T.MathUtils.clamp(value,-.26,.26)},get spin(){return spin},get zoomLevel(){return magnification}};
 window.dispatchEvent(new Event('resize'));
 }
 try{init()}catch(err){console.warn('Using the illustrated city',err)}

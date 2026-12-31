@@ -94,7 +94,10 @@ let scale,ox,oy;
 function draw(active,t){
  document.body.style.setProperty('--overview',Math.max(0,1-t*6));
  document.body.style.setProperty('--story',Math.max(0,(t-.82)/.18));
+ window.__atlasCamera={active,t,spin:window.atlas3D?.spin||0,zoom:window.atlas3D?.zoomLevel||1};
+ window.dispatchEvent(new CustomEvent('atlas-camera'));
  if(window.atlas3D)return atlas3D.draw(active,t);
+ const night=document.body.classList.contains('night');
  const W=innerWidth,H=innerHeight,m=W<740&&!(W>H&&H<=540),r=Math.min(devicePixelRatio,2);
  if(canvas.width!==Math.round(W*r)||canvas.height!==Math.round(H*r)){canvas.width=Math.round(W*r);canvas.height=Math.round(H*r)}
  c=ctx;c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,W,H);
@@ -105,14 +108,14 @@ function draw(active,t){
  c.save();c.globalAlpha=Math.max(0,1-t*2);let g=c.createRadialGradient(0,0,15,0,0,360);g.addColorStop(0,'#493e2f59');g.addColorStop(1,'#55483900');
  c.save();c.translate(12,199);c.scale(1,.32);c.fillStyle=g;c.fillRect(-360,-360,720,720);c.restore();
  const route=[[0,1],[1,2],[0,3],[2,4],[1,5],[1,6],[3,5],[4,6]];
- for(let [a,b] of route){c.beginPath();c.moveTo(...lots[a].slice(0,2));c.lineTo(...lots[b].slice(0,2));c.lineWidth=32;c.strokeStyle='#a29f93';c.stroke();c.lineWidth=26;c.strokeStyle='#fffdf6';c.stroke();c.lineWidth=4;c.strokeStyle=[a,b].includes(active)?'#ed4c22':'#c9c7bb';c.stroke()}
+ for(let [a,b] of route){c.beginPath();c.moveTo(...lots[a].slice(0,2));c.lineTo(...lots[b].slice(0,2));c.lineWidth=32;c.strokeStyle=night?'#162c3a':'#a29f93';c.stroke();c.lineWidth=26;c.strokeStyle=night?'#213b4b':'#fffdf6';c.stroke();c.lineWidth=4;c.strokeStyle=[a,b].includes(active)?(night?'#bafa55':'#ed4c22'):(night?'#37596b':'#c9c7bb');c.stroke()}
  c.restore();if(t>0){c.save();c.translate(ax,ay+79);c.scale(.43,.094);c.globalAlpha=t;c.fillStyle=g;c.fillRect(-360,-360,720,720);c.restore()}
  for(let i of [0,2,3,1,4,5,6]){
  let [x,y]=lots[i],selected=i===active,cut=selected?Math.max(0,(t-.35)/.65):0;
  c.save();c.translate(x,y);c.globalAlpha=selected?1:Math.max(0,1-t*1.65);
  let paint=(k,dy=0)=>c.drawImage(tiles[i][k],-130,-195+dy,260,290);
  paint(0);
- if(selected){c.beginPath();for(let [u,v] of [[-120,0],[0,58],[120,0],[0,-58]])c.lineTo(u,v);c.closePath();c.lineWidth=2.4;c.strokeStyle='#ed4c22';c.stroke()}
+ if(selected){c.beginPath();for(let [u,v] of [[-120,0],[0,58],[120,0],[0,-58]])c.lineTo(u,v);c.closePath();c.lineWidth=2.4;c.strokeStyle=night?'#bafa55':'#ed4c22';c.stroke()}
  if(cut&&tiles[i][3])paint(3);
  c.globalAlpha*=1-cut;paint(1,-38*cut);
  if(i===1)c.drawImage(campusRoof,-130,-195-105*(selected?Math.max(0,(t-.18)/.82):0),260,290);c.globalAlpha=selected?1:Math.max(0,1-t*1.65);paint(2);c.restore()

@@ -7,6 +7,7 @@ const pins=projects.map(([name,place],i)=>{
  let row=document.createElement('button');row.innerHTML='<small>'+num(i)+'</small>'+name+'<em>'+place+'</em>↗';row.onclick=()=>openCase(i);dir.append(row);return pin
 });
 function render(){
+ document.body.dataset.active=String(active);
  window.dispatchEvent(new CustomEvent('atlas-select',{detail:active}));
  draw(active,t);
  pins.forEach((p,i)=>{let [x,y,h]=lots[i];if(!window.atlas3D){p.style.left=ox+scale*x+'px';p.style.top=oy+scale*(y-h-13)+'px'}p.classList.toggle('chosen',active===i)});
@@ -126,16 +127,27 @@ const query=$('#query');
    else cam.zoom(action==='in'?.09:-.09);
    render()
  };
+ world.addEventListener('wheel',e=>{
+   const cam=window.atlas3D;
+   if(mode!=='city'||!cam||world.inert)return;
+   e.preventDefault();
+   cam.zoom(e.deltaY<0?.06:-.06);
+   render()
+ },{passive:false});
  function route(){
  const i=slugs.indexOf(location.hash.slice(1));
  if(i>=0){active=i;render();openCase(i)}
  else if(location.hash==='#index')indexView();
  else {view('city');t=0;render()}
 }
+const themeIcons={
+ sun:'<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 2.2v2.1M10 15.7v2.1M2.2 10h2.1M15.7 10h2.1M4.5 4.5l1.5 1.5M14 14l1.5 1.5M15.5 4.5 14 6M6 14l-1.5 1.5"/></svg>',
+ moon:'<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.4 12.6A6.5 6.5 0 0 1 7.4 4.6a6.5 6.5 0 1 0 8 8Z"/></svg>'
+};
 $('#light').onclick=()=>{
  const night=document.body.classList.toggle('night');
  const label=night?'Switch to daylight':'Switch to night';
- $('#light').textContent=night?'☀':'☾';$('#light').title=label;$('#light').setAttribute('aria-label',label);
+ $('#light').innerHTML=night?themeIcons.sun:themeIcons.moon;$('#light').title=label;$('#light').setAttribute('aria-label',label);
  document.querySelector('meta[name=theme-color]').content=night?'#08131c':'#e9e5dc';render()
 };
 if(embedded){

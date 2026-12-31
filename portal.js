@@ -69,8 +69,10 @@
     const prepare=()=>{if(!frame&&!document.hidden)warm()};
     if(navigator.connection?.effectiveType!=='2g'){
       addEventListener('load',()=>{
-        if(window.requestIdleCallback)requestIdleCallback(prepare,{timeout:2000});
-        else setTimeout(prepare,900)
+        setTimeout(()=>{
+          if(window.requestIdleCallback)requestIdleCallback(prepare,{timeout:3000});
+          else prepare()
+        },2600)
       },{once:true})
     }
     if('IntersectionObserver' in window){
@@ -131,10 +133,21 @@
   });
   page.addEventListener('cancel',e=>{e.preventDefault();leave()});
   window.addEventListener('popstate',route);
+  window.addEventListener('sky-pause-change',e=>{
+    frame?.contentWindow?.postMessage({skyPaused:!!e.detail},location.origin)
+  });
   window.addEventListener('message',e=>{
     if(!frame || e.source!==frame.contentWindow || e.origin!==location.origin)return;
+    if(typeof e.data?.skyPaused==='boolean'){
+      window.dispatchEvent(new CustomEvent('sky-pause-sync',{detail:e.data.skyPaused}));
+      return
+    }
     const action=e.data?.atlas;
-    if(action==='ready'){ready=true;page.querySelector('.atlas-rescue').hidden=true;expose();return}
+    if(action==='ready'){
+      ready=true;page.querySelector('.atlas-rescue').hidden=true;
+      frame.contentWindow.postMessage({skyPaused:document.body.classList.contains('sky-off')},location.origin);
+      expose();return
+    }
     if(!page.open||waiting)return;
     if(action==='close')return leave();
     const url=new URL(location.href);
